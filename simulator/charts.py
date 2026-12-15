@@ -35,7 +35,7 @@ fig.tight_layout(rect=(0, 0, 0.97, 0.84)); fig.savefig("chart_issuance.png")
 
 # 2. total supply
 fig, ax = frame("Total PXA in circulation",
-                "Recognized supply on all worlds plus transfers in flight. Grows fast early, flattens as halvings meet fee burning.")
+                "Recognized supply on all worlds plus transfers in flight. Grows fast early, then shrinks from about 2040 as fee burning exceeds the falling issuance.")
 ax.plot(dates, [t["supply"] / 1e8 / 1e6 for t in s.timeline], color=C["earth"], lw=2)
 md = hour_to_date(s.mars_effective_epoch * EPOCH_H)
 ax.axvline(md, color=SUB, lw=1, ls=(0, (3, 3)))

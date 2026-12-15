@@ -41,7 +41,7 @@ HOURS = N_EPOCHS * EPOCH_H
 
 # Monetary parameters (open questions in the whitepaper; set here for the run)
 R0 = 50_000 * KEPLER                           # reward per world per epoch at age 0
-HALVING_EPOCHS = 49                            # about 4 years of world age
+HALVING_EPOCHS = 52                            # about 4.27 years: two Earth-Mars synodic periods
 TAIL = R0 // 16                                # minimum reward, forever
 CAP_NUM, CAP_DEN = 1, 2                        # issuance per burned coin: 0.5
 DEADLINE_GRACE_H = 7 * 24                      # proof must be posted within 7 days of epoch end
