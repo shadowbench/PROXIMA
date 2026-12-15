@@ -1,0 +1,13 @@
+2 notary worlds, rule 'any     ': 4 arrival orders -> fork 2, one side final 2, both wait 0
+2 notary worlds, rule 'majority': 4 arrival orders -> fork 0, one side final 2, both wait 2
+3 notary worlds, rule 'any     ': 8 arrival orders -> fork 6, one side final 2, both wait 0
+3 notary worlds, rule 'majority': 8 arrival orders -> fork 0, one side final 8, both wait 0
+4 notary worlds, rule 'any     ': 16 arrival orders -> fork 14, one side final 2, both wait 0
+4 notary worlds, rule 'majority': 16 arrival orders -> fork 0, one side final 10, both wait 6
+5 notary worlds, rule 'any     ': 32 arrival orders -> fork 30, one side final 2, both wait 0
+5 notary worlds, rule 'majority': 32 arrival orders -> fork 0, one side final 32, both wait 0
+
+Crash, no split: only one side asks.
+2 notary worlds: final = ['A']
+3 notary worlds: final = ['A']
+5 notary worlds: final = ['A']
