@@ -1,12 +1,12 @@
 # Money Without a Shared Present
 
-*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.2*
+*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.3*
 
 December 2026
 
 ## Abstract
 
-Bitcoin assumes that every participant can learn about a new block within seconds, so the whole network shares one present. Between planets this assumption fails: a signal takes 3 to 22 minutes to travel between Earth and Mars, and the Sun blocks communication for weeks every two years. Existing proposals either keep Mars as a dependent branch of Earth's chain or give it a separate currency with exchange-rate risk. We propose Proxima (PXA), a single currency for a multiplanetary civilization, in which each world runs its own sovereign chain with local finality, all worlds share one issuance schedule, and value moves between worlds through settlement rules derived from the speed of light and published orbital data. Each world can operate alone through a blackout, no world is subordinate to another, and the system is designed to be tested first between Earth and the Moon. The central idea is to separate what needs global coordination from what can run alone: local payments never wait for other worlds, while issuance is agreed in advance and settled late rather than wrongly.
+Bitcoin assumes that every participant can learn about a new block within seconds, so the whole network shares one present. Between planets this assumption fails: a signal takes 3 to 22 minutes to travel between Earth and Mars, and the Sun blocks communication for weeks every two years. Existing proposals either keep Mars as a dependent branch of Earth's chain or give it a separate currency with exchange-rate risk. We propose Proxima (PXA), a single currency for a multiplanetary civilization, in which each world runs its own sovereign chain with local finality, all worlds share one issuance policy, and value moves between worlds through settlement rules derived from the speed of light and published orbital data. Each world can operate alone through a blackout, no world is subordinate to another, and the system is designed to be tested first between Earth and the Moon. The central idea is to separate what needs global coordination from what can run alone: local payments never wait for other worlds, while issuance is agreed in advance and settled late rather than wrongly. An open simulator that runs Earth, the Moon and Mars on real orbital data for 22 years, through outages, network splits and attacks, finds no violation of these rules, and its results can be reproduced from the published code.
 
 ## The currency: Proxima (PXA)
 
@@ -59,8 +59,8 @@ Six principles follow from the physics. Every later section must satisfy all six
 The system is a federation of home chains, one per world, joined by a settlement layer that needs no trusted intermediary.
 
 - **Home chains.** Earth, the Moon and Mars each run their own chain with their own validators and a block time suited to local use. Each home chain has its own history; there is no single global ledger.
-- **Mutual light clients.** Every home chain tracks the block headers of every other home chain, relayed across space. A Martian node can therefore verify, by itself, that a transaction is buried under enough work or stake on Earth's chain, without trusting a federation. Each header travels with a zero-knowledge proof that the chain behind it followed the rules (section 5).
-- **Burn-and-mint transfers.** To move value from Earth to Mars, coins are destroyed on Earth's chain. Once Earth's headers reach Mars and the burn is buried deeply enough, the same amount is created on Mars's chain. Total supply never changes. Every burn carries a unique identifier, and the receiving chain records each identifier once it has minted against it, so the same burn can never be claimed twice. In cryptography such a record is called a nullifier.
+- **Mutual light clients.** Every home chain tracks the block headers of every other home chain, relayed across space. A Martian node can therefore verify, by itself, that a transaction is final on Earth's chain, signed by more than two thirds of Earth's validators, without trusting a federation. Each header travels with a zero-knowledge proof that the chain behind it followed the rules (section 5).
+- **Burn-and-mint transfers.** To move value from Earth to Mars, coins are destroyed on Earth's chain. Once Earth's headers and proofs reach Mars and show the burn final, the same amount is created on Mars's chain. Total supply never changes. Every burn carries a unique identifier, and the receiving chain records each identifier once it has minted against it, so the same burn can never be claimed twice. In cryptography such a record is called a nullifier.
 - **Relay network.** Any party can relay headers and proofs between worlds; relays cannot forge anything, only delay it. Transit receipts of the kind proposed by Puente & Puente can be used as evidence of delay.
 
 The result: speed is local, trust is cryptographic and distance only adds waiting time, never risk.
@@ -87,9 +87,9 @@ How a new world is recognized before it receives any issuance is addressed in se
 Every rule for moving value between worlds is derived from the distance between them on that day, which the protocol knows in advance from public orbital data.
 
 - **Ephemeris in the protocol.** Planetary positions are predictable decades ahead. Each home chain embeds the same published ephemeris, so every node computes the same one-way light time for any date without trusting anyone.
-- **Confirmation depth from distance.** A burn on the sending world is accepted on the receiving world only once it is buried deeply enough to make a reorganisation after arrival uneconomic. The required depth grows with light time, because a longer delay gives an attacker more time to build a competing history.
+- **Finality before transfer.** A burn on the sending world is accepted on the receiving world only once a proof shows it final on the sending chain. Because finality by vote is absolute rather than probabilistic, the wait does not grow with distance: light time only delays delivery, and gives an attacker no extra time to build a competing history.
 - **Light-aware payment channels.** For frequent payments, two parties open a channel and settle on-chain only at the end. Timelocks follow the rule proposed by Puente & Puente: round-trip light time plus a jitter allowance, converted into blocks; with a 22-minute one-way delay and 60 minutes of jitter they add 11 Bitcoin blocks of margin ([Puente & Puente](https://arxiv.org/pdf/2508.20591)). In this design the same rule is computed per pair of worlds from the embedded ephemeris.
-- **Waiting, not trusting.** A payment from Earth to Mars always takes at least the light time plus the confirmation depth. The design accepts that delay rather than hiding it behind a trusted federation.
+- **Waiting, not trusting.** A payment from Earth to Mars always takes at least the light time plus the time to reach finality and the next proof. The design accepts that delay rather than hiding it behind a trusted federation.
 
 **Validity proofs: automatic, hourly, with an express option.** The proofs that let worlds trust each other's issuance are produced and checked entirely by software.
 
@@ -111,7 +111,7 @@ Solar conjunction cuts Earth–Mars communication for about two weeks roughly ev
 - **Channels outlive the blackout.** Because the protocol knows the conjunction dates, timelocks on interplanetary channels automatically extend past the end of any blackout that falls inside them, so no one can be cheated by a counterparty who exploits the silence.
 - **Issuance is unaffected.** Each world keeps issuing exactly the budget that was fixed for it before the blackout began (section 5), so global supply stays correct when contact resumes.
 
-## 8. Small-world security: voting by validators who are present
+## 8. Security of each world: finality by vote
 
 A young colony can never match Earth's computing power, so its chain is protected not by work but by votes from validators who are physically present on that world. Distance itself keeps Earth-based attackers out.
 
@@ -119,7 +119,7 @@ A young colony can never match Earth's computing power, so its chain is protecte
 
 **Finality by vote.** A block becomes final when more than two thirds of the whole validator pool sign it. If the colony's network splits in two, at most one side can gather that many signatures, so two conflicting histories can never both become final; the smaller side simply waits until the network heals.
 
-**Who can be a validator.** Each member of the validator pool must meet three requirements:
+**Who can be a validator on a colony.** Each member of the validator pool must meet three requirements:
 
 1. **A unique person.** Registration takes place in person and is vouched for by existing members, which is practical in a colony of a few hundred people.
 2. **Physically present.** Other local nodes send timed challenges, and a validator must answer within milliseconds. Light needs minutes to travel from Earth, so only someone on the same world can respond in time. Physics cannot prove that something is far away, but it can prove that something is close. This test is the Proof of Lightcone, defined in section 9.
@@ -193,9 +193,9 @@ The currency is scarce everywhere, but what people trade for it differs by world
 | Moon | Water ice from the poles, rocket propellant made locally, manufacturing in low gravity | Propellant is the natural price anchor: it is needed by every mission that passes through |
 | Mars | Life support, habitat space, locally made propellant and materials | A young, isolated economy that must keep working through blackouts, which makes local finality essential |
 
-A design question follows: proof-of-work spends energy to secure the chain. On Earth energy is plentiful; on the Moon and Mars every kilowatt is precious. The consensus method for each home chain may need to differ, as long as all of them can verify each other's headers.
+Energy shapes the design too. On the Moon and Mars every kilowatt is precious, which is one reason every world finalizes by vote rather than by proof of work, and computing power is spent only on useful validity proofs (sections 6 and 8).
 
-**Prices across worlds.** The coin always moves between worlds at exactly one to one, because a burn on one world mints the same amount on another. Its purchasing power need not match. During a blackout no value can cross, so prices on Mars and on Earth can drift apart, much as the euro buys different amounts in different member states. When contact returns, transfers and arbitrage pull prices back towards each other, within the limit set by the cost of shipping goods. How far purchasing power can diverge during a conjunction, and how quickly it converges afterwards, is a question for the simulator (section 11).
+**Prices across worlds.** The coin always moves between worlds at exactly one to one, because a burn on one world mints the same amount on another. Its purchasing power need not match. During a blackout no value can cross, so prices on Mars and on Earth can drift apart, much as the euro buys different amounts in different member states. When contact returns, transfers and arbitrage pull prices back towards each other, within the limit set by the cost of shipping goods. How far purchasing power can diverge during a conjunction, and how quickly it converges afterwards, is an open question for the next version of the simulator (section 15).
 
 ## 11. Rollout: Moon, then Mars, then beyond
 
@@ -204,13 +204,13 @@ The system is built in four phases, each of which must pass a test before the ne
 1. **Simulation.** A simulator of Earth, Moon and Mars chains running on real orbital data, including conjunctions and attacks. *Gate: supply stays exact and no double-spend succeeds across ten simulated synodic cycles. Passed by simulator v0.1 (section 13).*
 2. **Earth–Moon.** With a light time of about 1.3 seconds, the Moon is the safe place to prove the architecture: a sovereign lunar chain, burn-and-mint transfers with Earth and autonomous operation when the link is cut on purpose. *Gate: a full year of operation with deliberate outages and no loss of funds.*
 3. **Earth–Mars.** The same system faces the real challenge: minutes of delay and two-week conjunctions. *Gate: a Martian chain that operates through a conjunction without losing local finality.*
-4. **Beyond.** Asteroid belt, the moons of Jupiter and any future settlement, each joining as an equal home chain under the same issuance schedule.
+4. **Beyond.** Asteroid belt, the moons of Jupiter and any future settlement, each joining as an equal home chain under the same issuance policy.
 
 ## 12. Attacks and failure modes
 
 | Attack | How it works | Defence in this design |
 | --- | --- | --- |
-| Cross-world double-spend | Burn coins on Earth, get them minted on Mars, then rewrite Earth's history to un-burn them | Confirmation depth grows with light time; deep reorganisations on a large chain are extremely costly |
+| Cross-world double-spend | Burn coins on Earth, get them minted on Mars, then rewrite Earth's history to un-burn them | A burn counts only once proven final by more than two thirds of the sending world's validators; undoing it would need a third of them to sign twice and lose their whole bond (sections 6 and 8) |
 | Attack on a small world's chain | Earth has far more computing power than a young colony and could overpower Mars's chain | Finality by votes of validators physically present on that world; Earth-based validators cannot answer presence challenges in time (section 8) |
 | Fake world | Someone on Earth launches a chain that claims to be "Mars" to capture the reserve for future worlds | Proof of Lightcone near anchors delivered on public launches, plus optimistic admission with a six-month challenge period judged by an equal jury (section 9) |
 | Over-issuance | A home chain mints more than its share | Every world checks a zero-knowledge validity proof of each other chain's issuance; coins from a chain without valid proofs are refused at the border (section 5) |
@@ -219,7 +219,7 @@ The system is built in four phases, each of which must pass a test before the ne
 | Conflicting valid histories | A world presents two different histories, each of which follows the rules | Proofs must show finality by more than two thirds of validators; a second history needs at least 32 double-signers, who lose their entire bond (sections 6 and 8) |
 | Replayed burn | The same burn is presented twice to mint coins twice | Every burn has a unique identifier that the receiving chain records when it mints (section 4) |
 
-Two further attacks are handled by the monetary rules in section 5: faking economic activity, which always loses money because each burned coin earns less than one coin of issuance, and splitting one celestial body into several worlds, which admission forbids.
+Two further attacks are handled by the monetary rules in section 5: faking economic activity, which always loses money because each burned coin earns at most half a coin of issuance, and splitting one celestial body into several worlds, which admission forbids.
 
 ## 13. Simulation results
 
@@ -291,11 +291,11 @@ These limits are part of the verification that each world runs on the others' pr
 
 ## 15. Open questions
 
-These questions decide whether the design holds. Each will become its own section once resolved.
+Most questions raised in earlier drafts are now answered in the sections above. What remains open is listed here.
 
 1. **Proof of world.** Largely addressed in section 9. Still open: how many anchors a world needs, and how to detect an anchor whose key was extracted before launch.
 2. **Small-world security.** Largely addressed in section 8. Still open: the size of the minimum bond, and how presence challenges work when the colony has very few nodes.
-3. **Consensus per world.** Largely addressed: small worlds use validator voting (section 8), and chains verify each other through validity proofs whatever their consensus method (section 6). Each world runs an established Byzantine fault-tolerant protocol of the Tendermint or HotStuff family. Earth also finalizes by vote, with bonded seats of equal weight instead of presence (section 8). Still open: the bond per seat and the maximum number of seats.
+3. **Consensus per world.** Addressed in section 8: every world finalizes by vote with an established Byzantine fault-tolerant protocol of the Tendermint or HotStuff family; colonies filter validators by person, presence and bond, Earth by bonded seats of equal weight. Still open: the bond per seat and the maximum number of seats.
 4. **Issuance shares.** Addressed in section 5: halving every 52 epochs for every world, a tail of one sixteenth of the initial reward, and half a coin of issuance per burned coin. Still open: the size of the initial reward and of the reserve.
 5. **Governance.** Addressed in section 14. Still open: the minimum activity for a mature world, and how a world that refuses a shared change continues to settle with the others.
 6. **Units.** Addressed: one unit, the PXA, on every world, divisible into 100,000,000 keplers (see The currency).
@@ -303,6 +303,12 @@ These questions decide whether the design holds. Each will become its own sectio
 
 ## Sources
 
+- [Bitcoin: A Peer-to-Peer Electronic Cash System](https://bitcoin.org/bitcoin.pdf), Satoshi Nakamoto (2008).
 - [Bitcoin as an Interplanetary Monetary Standard with Proof-of-Transit Timestamping](https://arxiv.org/pdf/2508.20591), Jose E. Puente and Carlos Puente, arXiv (2025).
 - [Marscoin: Twelve Years Building a Currency for Another World](https://martianrepublic.org/academy/marscoin-story), The Martian Republic (self-published).
 - [NASA's Mars Fleet Will Still Conduct Science While Lying Low](https://www.nasa.gov/solar-system/planets/mars/nasas-mars-fleet-will-still-conduct-science-while-lying-low), NASA.
+- [The latest gossip on BFT consensus](https://arxiv.org/abs/1807.04938), Ethan Buchman, Jae Kwon and Zarko Milosevic, arXiv (2018). The Tendermint protocol.
+- [HotStuff: BFT Consensus in the Lens of Blockchain](https://arxiv.org/abs/1803.05069), Maofan Yin and others, arXiv (2018).
+- [EIP-1559: Fee market change for ETH 1.0 chain](https://eips.ethereum.org/EIPS/eip-1559), Ethereum Improvement Proposals.
+- [Tail emission](https://getmonero.org/resources/moneropedia/tail-emission.html), Moneropedia, the Monero Project.
+- [Proxima simulator v0.1: code and data](https://github.com/shadowbench/PROXIMA), the Proxima authors.

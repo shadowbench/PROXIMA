@@ -6,7 +6,7 @@ Bitcoin assumes every participant learns about a new block within seconds. Betwe
 
 The central idea: separate what needs global coordination from what can run alone. Local payments never wait for other worlds; issuance is agreed in advance and settled late rather than wrongly.
 
-- **Whitepaper:** [whitepaper/money-without-a-shared-present.md](whitepaper/money-without-a-shared-present.md) (working draft)
+- **Whitepaper:** [PDF](whitepaper/money-without-a-shared-present.pdf) or [Markdown](whitepaper/money-without-a-shared-present.md) (working draft 0.3)
 - **Simulator:** [simulator/](simulator/) (v0.1, Python)
 - **Results:** [results/](results/) (the exact output of every experiment)
 
