@@ -1,0 +1,5 @@
+ pool final at break needs | chance per epoch that the attacker holds enough seats
+                           | attacker owns 20% / 25% / 30% of all registered seats
+   90       61          32 | 4.3e-04  1.7e-02  1.5e-01
+  300      201         102 | 1.0e-08  3.1e-04  7.5e-02
+ 1000      667         334 | 2.3e-23  1.7e-09  1.1e-02

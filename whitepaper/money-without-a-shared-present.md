@@ -150,6 +150,15 @@ In block-level simulation, splits of up to 60 days produced no conflicting final
 
 **The role of AI.** An AI may audit the chain and flag anomalies, but it never votes: an AI validator is controlled by whoever runs it, which would reintroduce the trusted intermediary this design exists to remove.
 
+**Earth: the same finality, a different filter.** Earth also finalizes by validator vote rather than proof of work. Every world must give the others the same kind of evidence, a certificate signed by more than two thirds of its validators, so that one rule checks them all; proof of work offers only probabilistic finality, and a young proof-of-work chain can be attacked with rented computing power. But Earth cannot use the colonies' filter: everyone is on Earth, so physical presence excludes no one, and registering billions of people in person is impractical. Earth's validators are therefore filtered by capital instead:
+
+- **Seats of equal weight.** Anyone may register a seat by locking a fixed bond. Each seat has one vote, so locking more money gives more seats only at the full price of each one, and no seat counts more than another.
+- **Every seat votes.** As on the colonies, all seats vote on every block, with signatures aggregated so that a certificate stays small. The chain is safe as long as attackers hold fewer than a third of all seats, which means putting a third of all bonds at risk of being lost. The bond per seat rises automatically if the number of seats grows beyond what the network can handle.
+- **No random sampling.** Drawing a smaller pool each epoch was considered and rejected, for the same reason as on the colonies. Even with a pool of 1,000 drawn from all seats, an attacker holding 30% of the seats would control enough of the pool to finalize two conflicting blocks in about one epoch in a hundred.
+- **Long memory.** A bond stays locked for six months after its seat is given up, and Earth's checkpoints are recorded by the other worlds as notaries. A new node starts from the latest checkpoint recorded by a majority of other worlds, so old validator keys bought cheaply cannot be used to rewrite history.
+
+The trade-off is real: on Earth, security rests on money rather than on people and presence. Earth is also the world with the most value at stake, which is what makes large bonds possible.
+
 ## 9. Proof of world: the Proof of Lightcone and optimistic admission
 
 A new world receives its share of the reserve only after its validators prove, with physics, that they are close to hardware already known to be on that world, and after a challenge period in which anyone can present evidence of fraud.
@@ -257,7 +266,7 @@ These questions decide whether the design holds. Each will become its own sectio
 
 1. **Proof of world.** Largely addressed in section 9. Still open: how many anchors a world needs, and how to detect an anchor whose key was extracted before launch.
 2. **Small-world security.** Largely addressed in section 8. Still open: the size of the minimum bond, and how presence challenges work when the colony has very few nodes.
-3. **Consensus per world.** Largely addressed: small worlds use validator voting (section 8), and chains verify each other through validity proofs whatever their consensus method (section 6). Each world runs an established Byzantine fault-tolerant protocol of the Tendermint or HotStuff family. Still open: whether Earth's chain should also move from proof-of-work to voting.
+3. **Consensus per world.** Largely addressed: small worlds use validator voting (section 8), and chains verify each other through validity proofs whatever their consensus method (section 6). Each world runs an established Byzantine fault-tolerant protocol of the Tendermint or HotStuff family. Earth also finalizes by vote, with bonded seats of equal weight instead of presence (section 8). Still open: the bond per seat and the maximum number of seats.
 4. **Issuance shares.** Addressed in section 5. Still open: the halving interval, the level of the tail emission and the exact ratio of issuance earned per burned coin.
 5. **Governance.** Who can change the protocol when every world is sovereign and none can outvote the others in real time?
 6. **Units.** Addressed: one unit, the PXA, on every world, divisible into 100,000,000 keplers (see The currency).

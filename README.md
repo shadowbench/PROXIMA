@@ -38,6 +38,7 @@ python3 step2b_experiments.py     # provisional blocks, merge, inactivity leak
 python3 step2c_dishonest_split.py # splits with double-voting validators
 python3 step2d_notary.py          # long splits with and without the notary rule
 python3 step2e_multi_notary.py     # several notary worlds: any-notary vs majority rule
+python3 earth_pool.py             # why Earth does not sample a smaller pool
 python3 results.py                # the complete 22-year run, plus ten more seeds
 python3 mutation_tests.py         # rules removed on purpose
 python3 charts.py                 # figures used in the whitepaper
