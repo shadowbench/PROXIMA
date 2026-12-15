@@ -1,0 +1,4 @@
+ 0 dishonest validators voting on both sides of an even split: fork possible after 14.0 days
+10 dishonest validators voting on both sides of an even split: fork possible after 10.5 days
+20 dishonest validators voting on both sides of an even split: fork possible after 6.0 days
+29 dishonest validators voting on both sides of an even split: fork possible after 1.4 days

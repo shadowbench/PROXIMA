@@ -1,0 +1,5 @@
+Correct rules                              violations={}  over-issued=0 PXA  held=3  replays_rejected=3263
+No hold rule (missing data counts as zero) violations={'budget_disagreement': 3}  over-issued=0 PXA  held=0  replays_rejected=3263
+Lag of 1 epoch instead of 2                violations={}  over-issued=0 PXA  held=743  replays_rejected=3265
+Lag 1 and no hold rule                     violations={'budget_disagreement': 743}  over-issued=1,375,138 PXA  held=0  replays_rejected=3265
+No nullifiers                              violations={'minted_twice': 3257, 'supply_mismatch': 267, 'refunded_twice': 6}  over-issued=0 PXA  held=3  replays_rejected=0

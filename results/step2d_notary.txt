@@ -1,0 +1,16 @@
+Conflicting finality after a split lasting the given number of days
+       split dishonest |    7d   14d   30d   60d | rule
+   45/45             0 |    ok    ok  FORK  FORK | leak only
+   45/45             0 |    ok    ok    ok    ok | notary
+   40/40            10 |    ok  FORK  FORK  FORK | leak only
+   40/40            10 |    ok    ok    ok    ok | notary
+   35/35            20 |  FORK  FORK  FORK  FORK | leak only
+   35/35            20 |    ok    ok    ok    ok | notary
+   30/31            29 |  FORK  FORK  FORK  FORK | leak only
+   30/31            29 |    ok    ok    ok    ok | notary
+   29/30            31 |  FORK  FORK  FORK  FORK | leak only
+   29/30            31 |  FORK  FORK  FORK  FORK | notary
+   29/29            32 |  FORK  FORK  FORK  FORK | leak only
+   29/29            32 |  FORK  FORK  FORK  FORK | notary
+
+35 validators crash: leak-based finality after 6.0 days, stamped 40 minutes later (round trip to the notary).

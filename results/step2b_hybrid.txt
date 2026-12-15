@@ -1,0 +1,15 @@
+=== C. 35 validators crash for good, 6 weeks ===
+Provisional blocks: 60480 of 60480 minutes (payments never stopped)
+Finality resumes after: 6.0 days
+
+=== D. Split 50 / 40 for 6 hours, with a cheater, then healed ===
+Finality during split: side 50 never, side 40 never
+Payments on side 50: 1798 all kept
+Payments on side 40: 1796 kept, 1 dropped (cheater's double spend dropped: True; other payments dropped: 0)
+Total money after merge: 100000.00 (start 100000.00)
+
+=== E. Long splits, no cheater: when could both sides finalize (a fork)? ===
+Split 45/45: side 45 final after 14.0 days, side 45 after 14.0 days -> fork possible after 14.0 days
+Split 50/40: side 50 final after 10.5 days, side 40 after 16.8 days -> fork possible after 16.8 days
+Split 60/30: side 60 final after 0.0 days, side 30 after 21.0 days -> fork possible after 21.0 days
+Split 70/20: side 70 final after 0.0 days, side 20 after 24.0 days -> fork possible after 24.0 days

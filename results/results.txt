@@ -1,0 +1,55 @@
+{
+ "violations": 0,
+ "entitlement_problems": 0,
+ "log": {
+  "transfers_sent": 161183,
+  "transfers_minted": 160974,
+  "replays_rejected": 3263,
+  "misdirected_rejected": 2771,
+  "nonfinal_rejected": 563,
+  "invalid_source_rejected": 208,
+  "budget_computations": 744,
+  "budget_disagreements": 0,
+  "held_shares": 3,
+  "held_shares_settled": 3,
+  "deferred_double_pay_blocked": 744,
+  "over_issuance_attempted": 2500000000000,
+  "fake_world_rejected": 2,
+  "local_double_spends_dropped": 46,
+  "local_honest_payments_dropped": 0,
+  "local_payments_merged": 87441
+ },
+ "outstanding_end": 1,
+ "transfers_refused_or_minted": 161182,
+ "earth_moon_median_h": 2,
+ "earth_mars_median_h": 2.0,
+ "earth_mars_max_h": 1198,
+ "earth_mars_conj_median_h": 184.0,
+ "provisional_share": {
+  "earth": 192240,
+  "moon": 192240,
+  "mars": 152808
+ },
+ "mars_effective": "2031-09-07",
+ "mars_reserve": 2400000.0,
+ "final_supply": 3780620.60357012,
+ "unexpected_outages": 80,
+ "conjunctions": 10,
+ "splits": {
+  "earth": 0,
+  "moon": 19,
+  "mars": 35
+ }
+}
+
+=== 10 more seeds ===
+1 violations 0 entitlement 0 held 3 settled 3 replays 3170 local double spends dropped 51 honest dropped 0
+2 violations 0 entitlement 0 held 3 settled 3 replays 3145 local double spends dropped 61 honest dropped 0
+3 violations 0 entitlement 0 held 3 settled 3 replays 3223 local double spends dropped 54 honest dropped 0
+4 violations 0 entitlement 0 held 3 settled 3 replays 3243 local double spends dropped 47 honest dropped 2
+5 violations 0 entitlement 0 held 3 settled 3 replays 3104 local double spends dropped 66 honest dropped 0
+6 violations 0 entitlement 0 held 3 settled 3 replays 3268 local double spends dropped 45 honest dropped 0
+7 violations 0 entitlement 0 held 3 settled 3 replays 3263 local double spends dropped 46 honest dropped 0
+8 violations 0 entitlement 0 held 3 settled 3 replays 3296 local double spends dropped 55 honest dropped 0
+9 violations 0 entitlement 0 held 3 settled 3 replays 3161 local double spends dropped 65 honest dropped 0
+10 violations 0 entitlement 0 held 3 settled 3 replays 3294 local double spends dropped 53 honest dropped 0

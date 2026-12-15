@@ -1,0 +1,26 @@
+=== A. Double-signing attack (worst-case split), pool of 90 ===
+Signatures needed: 61
+Conflicting blocks both final from 32 dishonest validators upwards; never with 31 or fewer.
+
+=== B. Payments on a healthy chain: one simulated day ===
+Blocks finalized: 1440, time per block: 60 s
+Payments accepted: 28792, rejected (overspends, double spends): 1038
+Total money on the world: 100000.00 (started at 100000.00)
+
+=== C. 35 validators crash (rule: naive removal), 12 hours ===
+Pool size: 55, blocks finalized: 660
+First block finalized after 61 minutes
+
+=== C. 35 validators crash (rule: safe removal), 12 hours ===
+Pool size: 90, blocks finalized: 0
+First block finalized after never (chain halted)
+
+=== D. Network split 50 / 40, no one dishonest (rule: naive removal), 6 hours ===
+Side of 50: pool 50, finalized 300 blocks
+Side of 40: pool 40, finalized 300 blocks
+RESULT: FORK - two conflicting histories are both final
+
+=== D. Network split 50 / 40, no one dishonest (rule: safe removal), 6 hours ===
+Side of 50: pool 90, finalized 0 blocks
+Side of 40: pool 90, finalized 0 blocks
+RESULT: no fork

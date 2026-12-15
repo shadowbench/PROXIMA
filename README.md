@@ -1,0 +1,53 @@
+# Proxima (PXA)
+
+**Money without a shared present: a single currency for a multiplanetary civilization.**
+
+Bitcoin assumes every participant learns about a new block within seconds. Between planets that fails: a signal takes 3 to 22 minutes between Earth and Mars, and the Sun blocks communication for about two weeks every two years. Proxima gives each world its own sovereign chain with local finality, one shared issuance policy, and settlement rules derived from the speed of light and published orbital data.
+
+The central idea: separate what needs global coordination from what can run alone. Local payments never wait for other worlds; issuance is agreed in advance and settled late rather than wrongly.
+
+- **Whitepaper:** [whitepaper/money-without-a-shared-present.md](whitepaper/money-without-a-shared-present.md) (working draft)
+- **Simulator:** [simulator/](simulator/) (v0.1, Python)
+- **Results:** [results/](results/) (the exact output of every experiment)
+
+## Simulator v0.1: what it shows
+
+Earth, the Moon and Mars simulated hour by hour from 2027 to 2049 (about ten synodic cycles) on real orbital data, with scheduled conjunctions, random outages, a forced 50-day outage, internal network splits, the admission of Mars in 2031, about 161,000 interplanetary transfers and a set of attacks.
+
+| Test | Result |
+|---|---|
+| No issuance outside the rules | Issuance matched the policy exactly in every epoch; supply matched to the last kepler |
+| Local payments during blackouts | Never stopped |
+| No duplicates accepted | 3,263 replays, 2,771 misdirected and 563 non-final transfers refused; all local double spends dropped |
+| Settlement after reconnection | Every transfer minted exactly once or refused at the border |
+| Unexpected 50-day outage | Activity shares held, then settled once |
+| New world admission | Mars admitted correctly; two fake applications rejected |
+| Same budget everywhere | 0 disagreements in 744 calculations |
+
+Removing rules on purpose makes the tests fail (for example, without nullifiers 3,257 transfers are minted twice), and ten further random seeds give the same result. See section 13 of the whitepaper for details and limits: the simulator tests the logic of the design, not an implementation, and zero-knowledge proofs are modelled as valid or invalid rather than computed.
+
+## Reproduce
+
+Requires Python 3 and matplotlib (`pip install -r requirements.txt`).
+
+```
+cd simulator
+python3 orbits.py                 # light delay and conjunction dates
+python3 step2_experiments.py      # one world: voting, payments, crashes, splits
+python3 step2b_experiments.py     # provisional blocks, merge, inactivity leak
+python3 step2c_dishonest_split.py # splits with double-voting validators
+python3 step2d_notary.py          # long splits with and without the notary rule
+python3 results.py                # the complete 22-year run, plus ten more seeds
+python3 mutation_tests.py         # rules removed on purpose
+python3 charts.py                 # figures used in the whitepaper
+```
+
+Every run is deterministic: the same seed gives the same numbers as the files in `results/`.
+
+## Status
+
+Research draft. Not a token, not for sale, not deployed anywhere. Criticism, issues and independent reproductions are welcome.
+
+## License
+
+Code: MIT (see [LICENSE](LICENSE)). Whitepaper and figures: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
