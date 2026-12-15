@@ -260,7 +260,36 @@ The monetary rules are those of section 5: halving every 52 epochs, a tail of on
 
 **Limits.** The simulator tests the logic of the design, not an implementation. Zero-knowledge proofs are modelled as valid or invalid rather than computed, chains are simulated hour by hour with block-level behaviour tested separately, the economy is a simple model of fees and population, and the starting reward and reserve are placeholders. The results show that the rules hold together under realistic physics and the attacks tried; they do not prove the protocol secure. Formal proofs and independent review are the next steps.
 
-## 14. Open questions
+## 14. Governance
+
+The worlds check each other's proofs, so some rules must stay identical everywhere, yet no world can be forced, real-time voting across planets is impossible, and populations will differ by orders of magnitude for a century or more. Bitcoin changes its rules only when almost everyone chooses to run new software, which makes change deliberately hard. Proxima keeps that spirit and makes it explicit by separating rules into four levels.
+
+| Level | What it covers | Who decides |
+| --- | --- | --- |
+| Local | Block time, local fees, bond sizes and anything else that affects only one world's chain | That world alone |
+| Shared | Proof formats, settlement rules and new features that every world must verify | More than two thirds of mature worlds, with each vote open for at least one Earth–Mars synodic period |
+| Constitutional | The monetary policy of section 5: halvings, tail emission, fee burning, the issuance split | Every mature world, unanimously; a change activates two halving periods, about 8.5 years, after approval |
+| Entrenched | Three limits below | No vote, not even a unanimous one |
+
+**One world, one vote.** Each mature world has exactly one vote, whatever its population: Earth is a peer, not a parent. The protocol counts only each world's signed answer; how a world forms it, by referendum of residents, by its validators or by an assembly, is a local rule. A vote stays open for at least one Earth–Mars synodic period, about 26 months, so that no world can be outvoted during a conjunction.
+
+**Mature worlds.** Admission by evidence (section 9) gives a world its economic rights from the first day, but it cannot stop a group from founding many small outposts, one per asteroid, to gather votes. Voting rights therefore wait until a world is mature, which requires three things at once:
+
+1. **People.** A full validator pool of distinct persons registered in person, continuously proven present by the Proof of Lightcone.
+2. **Time.** At least 52 epochs, one halving period, since admission.
+3. **Activity.** Fees burned in every epoch of that period above a minimum set low enough for a small, genuine colony to meet. Burned coins are destroyed, so this activity cannot be faked without losing money.
+
+Buying votes by multiplying worlds would mean keeping a full pool of people on each outpost for years and burning fees on each every month. A group that does all of that is, in practice, a real colony.
+
+**Entrenched limits.** Unanimity alone does not protect holders, because every world could agree to pay itself. No change, however approved, may:
+
+1. **Issue without limit.** The tail can never be raised above twice its original value: one eighth of the initial reward per world per epoch. This leaves room to correct a tail that proves too low, but never to flood the currency, and every world's issuance stays bounded by a fixed amount forever.
+2. **Treat worlds differently.** Every monetary rule applies equally to every world; no rule may name a world to favour it.
+3. **Touch existing coins.** No change alters any balance or applies retroactively.
+
+These limits are part of the verification that each world runs on the others' proofs: a chain that issued beyond the ceiling would be refused at the border, like the over-issuing chain in section 13. No software rule is unchangeable in an absolute sense, and Bitcoin's supply cap is in the end protected the same way: removing these limits would require a hard fork that every holder can see and refuse.
+
+## 15. Open questions
 
 These questions decide whether the design holds. Each will become its own section once resolved.
 
@@ -268,7 +297,7 @@ These questions decide whether the design holds. Each will become its own sectio
 2. **Small-world security.** Largely addressed in section 8. Still open: the size of the minimum bond, and how presence challenges work when the colony has very few nodes.
 3. **Consensus per world.** Largely addressed: small worlds use validator voting (section 8), and chains verify each other through validity proofs whatever their consensus method (section 6). Each world runs an established Byzantine fault-tolerant protocol of the Tendermint or HotStuff family. Earth also finalizes by vote, with bonded seats of equal weight instead of presence (section 8). Still open: the bond per seat and the maximum number of seats.
 4. **Issuance shares.** Addressed in section 5: halving every 52 epochs for every world, a tail of one sixteenth of the initial reward, and half a coin of issuance per burned coin. Still open: the size of the initial reward and of the reserve.
-5. **Governance.** Who can change the protocol when every world is sovereign and none can outvote the others in real time?
+5. **Governance.** Addressed in section 14. Still open: the minimum activity for a mature world, and how a world that refuses a shared change continues to settle with the others.
 6. **Units.** Addressed: one unit, the PXA, on every world, divisible into 100,000,000 keplers (see The currency).
 7. **Purchasing power across worlds.** How far can prices on different worlds diverge during a blackout, and how quickly do they converge when contact returns (section 10)?
 
