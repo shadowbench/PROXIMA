@@ -1,6 +1,6 @@
 # Money Without a Shared Present
 
-*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.7*
+*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.8*
 
 December 2026
 
