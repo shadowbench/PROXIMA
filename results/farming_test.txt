@@ -1,0 +1,7 @@
+v0.2, fixed global pool:
+    0 empty outposts: total supply    3,106,862 PXA | taken by outposts          0 ( 0.0%) | violations 0 | total vs no farming  100.0%
+    5 empty outposts: total supply    4,626,126 PXA | taken by outposts  2,488,142 (53.8%) | violations 0 | total vs no farming  148.9%
+   20 empty outposts: total supply    5,109,026 PXA | taken by outposts  3,288,661 (64.4%) | violations 0 | total vs no farming  164.4%
+  100 empty outposts: total supply    5,296,769 PXA | taken by outposts  3,601,067 (68.0%) | violations 0 | total vs no farming  170.5%
+
+v0.1 for comparison, no outposts: total supply 4,046,735 PXA (see world_farming.py for v0.1 with outposts)

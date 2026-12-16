@@ -70,6 +70,14 @@ def reward(age_epochs):
     return max(r, TAIL)
 
 
+N_GENESIS = 3                                  # the global pool is sized for three worlds, once, at genesis
+
+
+def global_reward(e):
+    """v0.2: total issuance per epoch, on one global clock, whatever the number of worlds."""
+    return max((N_GENESIS * R0) >> (e // HALVING_EPOCHS), N_GENESIS * TAIL)
+
+
 # ---------------------------------------------------------------- links ----
 
 class Links:
@@ -167,7 +175,10 @@ class World:
 
 class Simulation:
     def __init__(self, seed=7, fake_activity=False, forced_outage=True,
-                 over_issuance=True, attacks=True, hold=True, nullifiers=True, lag=LAG):
+                 over_issuance=True, attacks=True, hold=True, nullifiers=True, lag=LAG,
+                 farmed_worlds=0, farmed_from_epoch=0, v01_issuance=False):
+        self.farmed_worlds, self.farmed_from_epoch, self.v01 = farmed_worlds, farmed_from_epoch, v01_issuance
+        self.farm_supply = 0
         self.hold, self.use_nullifiers, self.lag = hold, nullifiers, lag
         self.rng = random.Random(seed)
         self.links = Links(self.rng, forced_outage)
@@ -230,6 +241,25 @@ class Simulation:
     def true_admitted(self, w, e):
         return w in ("earth", "moon") or e >= self.mars_effective_epoch
 
+    def mature(self, w, e):
+        """Earth and the Moon are mature from genesis; Mars one halving period after admission."""
+        return w in ("earth", "moon") or e >= self.mars_effective_epoch + HALVING_EPOCHS
+
+    def n_mature(self, e):
+        farmed = self.farmed_worlds if e >= self.farmed_from_epoch + HALVING_EPOCHS else 0
+        return sum(self.mature(w, e) for w in WORLDS) + farmed
+
+    def floor_share(self, w, e):
+        if self.v01:
+            return reward(self.age(w, e)) // 2
+        return (global_reward(e) // 2) // self.n_mature(e) if self.mature(w, e) else 0
+
+    def activity_pool(self, members, e):
+        if self.v01:
+            return sum(reward(self.age(w, e)) - reward(self.age(w, e)) // 2 for w in members)
+        g = global_reward(e)
+        return g - g // 2
+
     def age(self, w, e):
         start = 0 if w in ("earth", "moon") else self.mars_effective_epoch
         return e - start
@@ -246,9 +276,11 @@ class Simulation:
         Returns dict world -> activity share, or None if data is missing."""
         members = [w for w in WORLDS if (self.true_admitted(w, e) if viewer is None else self.admitted(w, e, viewer))]
         d = e - self.lag
-        pool = sum(reward(self.age(w, e)) - reward(self.age(w, e)) // 2 for w in members)
+        pool = self.activity_pool(members, e)
         if d < 0:
-            return {w: reward(self.age(w, e)) - reward(self.age(w, e)) // 2 for w in members}
+            if self.v01:
+                return {w: reward(self.age(w, e)) - reward(self.age(w, e)) // 2 for w in members}
+            return {w: pool // len(members) for w in members}
         burns = {}
         for w in members:
             if not self.true_admitted(w, d):
@@ -293,22 +325,37 @@ class Simulation:
         for me, W in self.worlds.items():
             if not self.admitted(me, e, me) or not self.true_admitted(me, e):
                 continue
-            floor = reward(self.age(me, e)) // 2
+            floor = self.floor_share(me, e)
             self.issue(me, e, floor, "floor")
             W.held.append(e)
             if me == "moon" and self.over_issuance and e == self.bad_epoch:
                 # a compromised validator set mints an extra full reward;
                 # its validity proofs for this epoch will fail
-                extra = reward(self.age(me, e))
+                extra = global_reward(e) // N_GENESIS
                 W.supply += extra
                 W.unrecognized += extra
                 self.log["over_issuance_attempted"] += extra
-            if me == "mars" and W.tranches < RESERVE_TRANCHES:
-                # gradual release of the reserve while presence checks pass
+            if me == "mars" and self.v01 and W.tranches < RESERVE_TRANCHES:
+                # v0.1: 24 fixed tranches of the reserve
                 self.reserve -= RESERVE_TRANCHE
                 W.supply += RESERVE_TRANCHE
                 W.reserve_received += RESERVE_TRANCHE
                 W.tranches += 1
+            if me == "mars" and not self.v01:
+                # v0.2 bootstrap: one tenth of the reserve left at admission, on the world's own
+                # halving clock; it sums to the whole grant and never exceeds the reserve
+                if not hasattr(self, "grant"):
+                    self.grant = self.reserve // 10
+                part = min((self.grant // (2 * HALVING_EPOCHS)) >> (self.age(me, e) // HALVING_EPOCHS), self.reserve)
+                self.reserve -= part
+                W.supply += part
+                W.reserve_received += part
+        if not self.v01 and self.n_mature(e) > sum(self.mature(w, e) for w in WORLDS):
+            # farmed outposts: mature, no economy; they take floor shares from the fixed pool
+            k = self.n_mature(e) - sum(self.mature(w, e) for w in WORLDS)
+            amt = k * ((global_reward(e) // 2) // self.n_mature(e))
+            self.farm_supply += amt
+            self.issued_total += amt
         self.try_settle(h)
         for me, W in self.worlds.items():
             if e in W.held:
@@ -518,7 +565,13 @@ class Simulation:
             self.log["fake_world_rejected"] += 1
 
     def snapshot(self, e, h):
-        recognized = sum(W.supply - W.unrecognized for W in self.worlds.values())
+        recognized = sum(W.supply - W.unrecognized for W in self.worlds.values()) + self.farm_supply
+        if not self.v01:
+            total_e = sum(W.issued.get(e, 0) for W in self.worlds.values())
+            k = self.n_mature(e) - sum(self.mature(w, e) for w in WORLDS)
+            total_e += k * ((global_reward(e) // 2) // self.n_mature(e))
+            if total_e > global_reward(e):
+                self.violations.append(("issuance_above_global_pool", e, total_e - global_reward(e)))
         expected = RESERVE + self.issued_total - self.fee_burned_total
         accounted = recognized + sum(self.outstanding.values()) + self.reserve
         if accounted != expected:
@@ -546,7 +599,7 @@ class Simulation:
                 if not self.true_admitted(w, e):
                     continue
                 vec = self.oracle_vector(e)
-                floor = reward(self.age(w, e)) // 2
+                floor = self.floor_share(w, e)
                 if vec is None:
                     pending += 1
                     allowed = floor

@@ -1,2 +1,2 @@
-fake: gain 9711 burned 20607 net -10895
-over_issuance_attempted 25000.0 final supply 4047404.6380702
+fake: gain 860 burned 2757 net -1897
+over_issuance_attempted 25000.0

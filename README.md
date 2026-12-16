@@ -7,12 +7,12 @@ Bitcoin assumes every participant learns about a new block within seconds. Betwe
 The central idea: separate what needs global coordination from what can run alone. Local payments never wait for other worlds; issuance is agreed in advance and settled late rather than wrongly.
 
 - **Whitepaper:** [PDF](whitepaper/money-without-a-shared-present.pdf) or [Markdown](whitepaper/money-without-a-shared-present.md) (working draft 0.7)
-- **Simulator:** [simulator/](simulator/) (v0.1, Python)
+- **Simulator:** [simulator/](simulator/) (v0.2, Python)
 - **Results:** [results/](results/) (the exact output of every experiment)
 - **Theory:** [theory/](theory/) (companion paper: the value of a known schedule, with proofs)
 - **Formal model:** [formal/](formal/) (TLA+ specification of the budget rules, checked with TLC)
 
-## Simulator v0.1: what it shows
+## Simulator v0.2: what it shows
 
 Earth, the Moon and Mars simulated hour by hour from 2027 to 2049 (about ten synodic cycles) on real orbital data, with scheduled conjunctions, random outages, a forced 50-day outage, internal network splits, the admission of Mars in 2031, about 161,000 interplanetary transfers and a set of attacks.
 
@@ -49,6 +49,7 @@ python3 hub_rule.py                # exhaustive check of the hub rule (Theorem 4
 python3 core_rule.py 1 3           # brute-force optimality test of the core rule (Theorem 5), three nodes
 python3 results.py                # the complete 22-year run, plus ten more seeds
 python3 world_farming.py           # what an empty new world would receive under the v0.1 issuance rule
+python3 farming_test.py            # the same attack against the v0.2 global pool
 python3 mutation_tests.py         # rules removed on purpose
 python3 charts.py                 # figures used in the whitepaper
 ```

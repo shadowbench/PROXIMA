@@ -31,8 +31,8 @@
   "mars": 152808
  },
  "mars_effective": "2031-09-07",
- "mars_reserve": 2400000.0,
- "final_supply": 4047404.6380702,
+ "mars_reserve": 469350.96153778,
+ "final_supply": 3107376.48142108,
  "unexpected_outages": 80,
  "conjunctions": 10,
  "splits": {

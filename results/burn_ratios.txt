@@ -1,0 +1,4 @@
+burn ratio 0.25: fake activity burned 712, gained 148, net -564 PXA | violations 0
+burn ratio 0.50: fake activity burned 2,757, gained 860, net -1,897 PXA | violations 0
+burn ratio 0.75: fake activity burned 5,923, gained 1,633, net -4,290 PXA | violations 0
+burn ratio 0.90: fake activity burned 8,600, gained 2,273, net -6,327 PXA | violations 0

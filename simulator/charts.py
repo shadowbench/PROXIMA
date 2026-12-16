@@ -25,7 +25,7 @@ dates = [t["date"] for t in s.timeline]
 
 # 1. issuance per epoch by world
 fig, ax = frame("New PXA issued per 30-day epoch, by world",
-                "Each world halves on its own clock: Mars, admitted in 2031, starts at the full reward. Issuance includes the floor and the activity share.")
+                "One global pool halves every 4.27 years. Mars, admitted in 2031, earns its activity share at once and joins the equal floor in 2036, once mature. Its bootstrap grant from the reserve is not shown.")
 for w in ("earth", "moon", "mars"):
     ys = [t["issued"][w] / 1e8 / 1000 if (w != "mars" or t["epoch"] >= s.mars_effective_epoch) else None for t in s.timeline]
     ax.plot(dates, [float("nan") if y is None else y for y in ys], color=C[w], lw=2, label=LABEL[w])
