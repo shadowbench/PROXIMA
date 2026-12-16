@@ -70,7 +70,7 @@ def reward(age_epochs):
     return max(r, TAIL)
 
 
-FLOOR_PCT = 50                                 # share of the global pool paid as the equal floor
+FLOOR_PCT = 20                                 # share of the global pool paid as the equal floor
 N_GENESIS = 3                                  # the global pool is sized for three worlds, once, at genesis
 
 
@@ -444,7 +444,7 @@ class Simulation:
                 burn = int(BURN_PER_USER_H * W.users(h) * self.rng.uniform(0.5, 1.5))
                 burn = min(burn, int(spendable * MAX_BURN_SHARE_H))
                 if name == "mars" and self.fake_activity and 2036 <= hour_to_date(h).year < 2038:
-                    extra = min(burn, int(spendable * MAX_BURN_SHARE_H) - burn)
+                    extra = min(burn, spendable - burn)   # the attacker doubles the burns, beyond the usual spending cap
                     burn += max(extra, 0)          # fake transactions to inflate Mars's share
                     self.fake_burned += max(extra, 0)
                 W.supply -= burn

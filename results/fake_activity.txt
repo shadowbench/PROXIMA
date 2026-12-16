@@ -1,2 +1,4 @@
-fake: gain 860 burned 2757 net -1897
-over_issuance_attempted 25000.0
+burn ratio 0.25: fake activity burned 124,896, gained 24,403, net -100,494 PXA | violations 0
+burn ratio 0.50: fake activity burned 144,304, gained 63,011, net -81,293 PXA | violations 0
+burn ratio 0.75: fake activity burned 167,143, gained 121,356, net -45,787 PXA | violations 0
+burn ratio 0.90: fake activity burned 182,697, gained 161,882, net -20,815 PXA | violations 0
