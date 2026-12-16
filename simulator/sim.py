@@ -70,6 +70,7 @@ def reward(age_epochs):
     return max(r, TAIL)
 
 
+FLOOR_PCT = 50                                 # share of the global pool paid as the equal floor
 N_GENESIS = 3                                  # the global pool is sized for three worlds, once, at genesis
 
 
@@ -176,7 +177,8 @@ class World:
 class Simulation:
     def __init__(self, seed=7, fake_activity=False, forced_outage=True,
                  over_issuance=True, attacks=True, hold=True, nullifiers=True, lag=LAG,
-                 farmed_worlds=0, farmed_from_epoch=0, v01_issuance=False):
+                 farmed_worlds=0, farmed_from_epoch=0, v01_issuance=False, floor_pct=FLOOR_PCT):
+        self.floor_pct = floor_pct
         self.farmed_worlds, self.farmed_from_epoch, self.v01 = farmed_worlds, farmed_from_epoch, v01_issuance
         self.farm_supply = 0
         self.hold, self.use_nullifiers, self.lag = hold, nullifiers, lag
@@ -252,13 +254,15 @@ class Simulation:
     def floor_share(self, w, e):
         if self.v01:
             return reward(self.age(w, e)) // 2
-        return (global_reward(e) // 2) // self.n_mature(e) if self.mature(w, e) else 0
+        return self.floor_pool(e) // self.n_mature(e) if self.mature(w, e) else 0
+
+    def floor_pool(self, e):
+        return global_reward(e) * self.floor_pct // 100
 
     def activity_pool(self, members, e):
         if self.v01:
             return sum(reward(self.age(w, e)) - reward(self.age(w, e)) // 2 for w in members)
-        g = global_reward(e)
-        return g - g // 2
+        return global_reward(e) - self.floor_pool(e)
 
     def age(self, w, e):
         start = 0 if w in ("earth", "moon") else self.mars_effective_epoch
@@ -353,7 +357,7 @@ class Simulation:
         if not self.v01 and self.n_mature(e) > sum(self.mature(w, e) for w in WORLDS):
             # farmed outposts: mature, no economy; they take floor shares from the fixed pool
             k = self.n_mature(e) - sum(self.mature(w, e) for w in WORLDS)
-            amt = k * ((global_reward(e) // 2) // self.n_mature(e))
+            amt = k * (self.floor_pool(e) // self.n_mature(e))
             self.farm_supply += amt
             self.issued_total += amt
         self.try_settle(h)
@@ -569,7 +573,7 @@ class Simulation:
         if not self.v01:
             total_e = sum(W.issued.get(e, 0) for W in self.worlds.values())
             k = self.n_mature(e) - sum(self.mature(w, e) for w in WORLDS)
-            total_e += k * ((global_reward(e) // 2) // self.n_mature(e))
+            total_e += k * (self.floor_pool(e) // self.n_mature(e))
             if total_e > global_reward(e):
                 self.violations.append(("issuance_above_global_pool", e, total_e - global_reward(e)))
         expected = RESERVE + self.issued_total - self.fee_burned_total

@@ -1,0 +1,5 @@
+ floor |  20 outposts: share of new PXA |  share of coins held 2049 |  Mars, first 4.3 years |  Mars once mature: average / worst month | supply 2049
+    5% |                         19.4% |                    38.5% |            5,720 PXA/mo |                  2,894 / 1,455 PXA/mo |  0.71M | viol 0
+   10% |                         24.5% |                    48.8% |            6,173 PXA/mo |                  3,807 / 2,094 PXA/mo |  1.05M | viol 0
+   20% |                         28.3% |                    56.1% |            7,098 PXA/mo |                  5,604 / 3,364 PXA/mo |  1.74M | viol 0
+   50% |                         32.6% |                    64.4% |            9,239 PXA/mo |                  8,486 / 3,448 PXA/mo |  3.11M | viol 0
