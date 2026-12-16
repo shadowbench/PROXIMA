@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+formal/states/
+formal/*_TTrace_*.tla
