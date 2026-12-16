@@ -101,7 +101,7 @@ Every rule for moving value between worlds is derived from the distance between 
 - **Express proofs.** A sender who needs a transfer to leave sooner can pay a higher fee to trigger a proof immediately. The fee covers the energy, so the market, not the protocol, decides how much energy is spent on speed.
 - **Blackouts.** After a conjunction, one recursive proof covers every block produced during the silence.
 
-Humans enter the system in one place only: registering as validators (section 8). Proving, verifying, settlement, issuance and blackout handling require no human decision.
+Proving, verifying, settlement, issuance and blackout handling require no human decision. Human institutions remain essential elsewhere: registering validators in person (section 8), building and launching anchors and judging admission challenges (section 9), and voting on rule changes (section 14). The design does not remove trust in people; it confines it to these points and makes each of them public.
 
 ## 7. Blackouts and autonomy
 
