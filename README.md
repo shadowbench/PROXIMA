@@ -10,7 +10,8 @@ The central idea: separate what needs global coordination from what can run alon
 - **Simulator:** [simulator/](simulator/) (v0.2, Python)
 - **Results:** [results/](results/) (the exact output of every experiment)
 - **Theory:** [theory/](theory/) (companion paper: the value of a known schedule, with proofs)
-- **Zero-knowledge proof:** [zk/](zk/) (a real STARK proof that a world followed the anti-fraud issuance rule, in Rust)
+- **Zero-knowledge proofs:** [zk/](zk/) (STARK proofs of the issuance rule, plus [zk/recursive/](zk/recursive/): zero-knowledge world proofs folded into one 144 KB proof of 21 years of issuance, in Rust)
+- **Testnet v0:** [testnet/](testnet/) (three BFT chains of four validators, light clients, the hold rule and burn-and-mint transfers, run under scripted crashes, a blackout and relay attacks)
 - **Formal models:** [formal/](formal/) (TLA+ specifications of the budget rules and the finality and notary rules, checked with TLC)
 
 ## Simulator v0.2: what it shows
