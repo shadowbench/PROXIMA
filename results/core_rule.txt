@@ -1,0 +1,18 @@
+plan  0:    6561 executions | core rule = best possible in    6561 | unsafe 0 | fresher than the schedule alone in       0 | core times [1, 0, 0]
+plan  1:   11664 executions | core rule = best possible in   11664 | unsafe 0 | fresher than the schedule alone in       0 | core times [1, 1, 0]
+plan  2:   39366 executions | core rule = best possible in   39366 | unsafe 0 | fresher than the schedule alone in       0 | core times [0, 0, 1]
+plan  3:  531441 executions | core rule = best possible in  531441 | unsafe 0 | fresher than the schedule alone in       0 | core times [0, 0, 0]
+plan  4:    1728 executions | core rule = best possible in    1728 | unsafe 0 | fresher than the schedule alone in       0 | core times [1, 0, 1]
+plan  5:    1728 executions | core rule = best possible in    1728 | unsafe 0 | fresher than the schedule alone in     576 | core times [0, 2, 1]
+plan  6:      64 executions | core rule = best possible in      64 | unsafe 0 | fresher than the schedule alone in       0 | core times [1, 2, 1]
+plan  7:    1728 executions | core rule = best possible in    1728 | unsafe 0 | fresher than the schedule alone in       0 | core times [1, 1, 1]
+plan  8:     216 executions | core rule = best possible in     216 | unsafe 0 | fresher than the schedule alone in      72 | core times [2, 1, 0]
+plan  9:   20736 executions | core rule = best possible in   20736 | unsafe 0 | fresher than the schedule alone in       0 | core times [1, 1, 0]
+plan 10:   78732 executions | core rule = best possible in   78732 | unsafe 0 | fresher than the schedule alone in       0 | core times [1, 0, 0]
+plan 11:   46656 executions | core rule = best possible in   46656 | unsafe 0 | fresher than the schedule alone in    7776 | core times [0, 2, 0]
+TOTAL: 740620 executions over 12 plans; core rule equals the brute-force optimum in 740620; unsafe in 0
+TOTAL: 922013 executions over 12 plans; core rule equals the brute-force optimum in 922013; unsafe in 0
+TOTAL: 154467 executions over 11 plans; core rule equals the brute-force optimum in 154467; unsafe in 0
+TOTAL: 48154 executions over 12 plans; core rule equals the brute-force optimum in 48154; unsafe in 0
+mutation (reads one step past the core times):
+TOTAL: 740620 executions over 12 plans; core rule equals the brute-force optimum in 6912; unsafe in 306870

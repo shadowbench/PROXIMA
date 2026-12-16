@@ -46,6 +46,7 @@ python3 value_of_schedule.py       # the value of knowing the schedule: data age
 python3 solar_system.py            # the 2T/P law and the value of the schedule for Venus, Mars, Jupiter, Saturn
 python3 frontier.py                # freshness against lateness without the schedule
 python3 hub_rule.py                # exhaustive check of the hub rule (Theorem 4)
+python3 core_rule.py 1 3           # brute-force optimality test of the core rule (Theorem 5), three nodes
 python3 results.py                # the complete 22-year run, plus ten more seeds
 python3 mutation_tests.py         # rules removed on purpose
 python3 charts.py                 # figures used in the whitepaper
