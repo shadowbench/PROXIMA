@@ -1,6 +1,6 @@
 # Money Without a Shared Present
 
-*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.9*
+*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.10*
 
 December 2026
 
@@ -95,7 +95,7 @@ Every rule for moving value between worlds is derived from the distance between 
 **Validity proofs: automatic, hourly, with an express option.** The proofs that let worlds trust each other's issuance are produced and checked entirely by software.
 
 - **Provers and verifiers are machines.** Any machine may generate proofs, and the first valid proof earns a fee, so proving is open to anyone and spends energy on useful work rather than on puzzles. Every node on every other world checks incoming proofs automatically.
-- **Recursive STARK proofs.** Each proof certifies the previous proof and the new blocks, so a single proof of constant size, on the order of a hundred kilobytes, covers a chain's entire history. STARKs need no trusted setup ceremony, which would be hard to coordinate across worlds, and are believed to resist quantum computers.
+- **Recursive STARK proofs.** Each proof certifies the previous proof and the new blocks, so a single proof of constant size, on the order of a hundred kilobytes, covers a chain's entire history. The first implemented proof, of the issuance rule, measures 111 to 185 KB and is checked in one to two milliseconds (section 13). STARKs need no trusted setup ceremony, which would be hard to coordinate across worlds, and are believed to resist quantum computers.
 - **Proofs of finality, not only validity.** A proof that blocks followed the rules is not enough, because two conflicting histories could each follow the rules. Each proof therefore also shows that every block it covers was signed by more than two thirds of that world's registered validators, for example 61 of 90. A conflicting history would need at least 32 validators to sign twice, which is provable from their own signatures and costs each of them their entire bond (section 8).
 - **One proof per hour by default.** Local payments never wait for proofs, because they become final through validator votes. Proofs are needed only when value leaves a world, and an interplanetary transfer already waits minutes for light, so an hourly schedule saves most of the energy at little cost.
 - **Express proofs.** A sender who needs a transfer to leave sooner can pay a higher fee to trigger a proof immediately. The fee covers the energy, so the market, not the protocol, decides how much energy is spent on speed.
@@ -284,7 +284,9 @@ The monetary rules are those of section 5: halving every 52 epochs, a tail of on
 
 **Robustness.** The same run with ten other random seeds produced no violation in any test.
 
-**Limits.** The simulator tests the logic of the design, not an implementation. Zero-knowledge proofs are modelled as valid or invalid rather than computed, chains are simulated hour by hour with block-level behaviour tested separately, the economy is a simple model of fees and population, and the starting reward and reserve are placeholders. All figures in this section are from simulator v0.2, which implements the global pool of section 5. The results show that the rules hold together under realistic physics and the attacks tried; they do not prove the protocol secure. Formal proofs and independent review are the next steps.
+**A first real proof.** One rule has been proven with real cryptography rather than modelled. Using the Winterfell STARK prover, a world proves that in every epoch of a halving period it issued at most its floor share plus half of what it burned two epochs earlier, that every amount was a whole number of keplers between 0 and 2^48, and that its public totals of coins issued and burned are exact. The verifier sees only the floor, two earlier burns and the two totals. On Mars's simulated history for one halving period, 52 epochs, the proof is 111 KB at 127 bits of conjectured security, takes 11 milliseconds to produce and under one millisecond to check. A proof claiming one kepler above the cap in a single epoch, a false total, or a negative burn hidden as a field element was rejected. Over 65,535 epochs, more than five thousand years of monthly epochs, the proof grows only to 185 KB and is still checked in under two milliseconds. The proof does not yet cover the division of the global pool among worlds, block validity and finality signatures, or recursion, and the code has not been audited.
+
+**Limits.** The simulator tests the logic of the design, not an implementation. Apart from the issuance proof above, zero-knowledge proofs are modelled as valid or invalid rather than computed, chains are simulated hour by hour with block-level behaviour tested separately, the economy is a simple model of fees and population, and the starting reward and reserve are placeholders. All figures in this section are from simulator v0.2, which implements the global pool of section 5. The results show that the rules hold together under realistic physics and the attacks tried; they do not prove the protocol secure. Formal proofs and independent review are the next steps.
 
 ## 14. Governance
 
