@@ -41,6 +41,7 @@ python3 step2d_notary.py          # long splits with and without the notary rule
 python3 step2e_multi_notary.py     # several notary worlds: any-notary vs majority rule
 python3 step2f_strong_vs_leak.py   # strong vs leak-based finality: the majority rule and notary memory
 python3 earth_pool.py             # why Earth does not sample a smaller pool
+python3 value_of_schedule.py       # the value of knowing the schedule: data age with and without it
 python3 results.py                # the complete 22-year run, plus ten more seeds
 python3 mutation_tests.py         # rules removed on purpose
 python3 charts.py                 # figures used in the whitepaper
