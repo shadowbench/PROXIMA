@@ -6,7 +6,7 @@ Bitcoin assumes every participant learns about a new block within seconds. Betwe
 
 The central idea: separate what needs global coordination from what can run alone. Local payments never wait for other worlds; issuance is agreed in advance and settled late rather than wrongly.
 
-- **Whitepaper:** [PDF](whitepaper/money-without-a-shared-present.pdf) or [Markdown](whitepaper/money-without-a-shared-present.md) (working draft 0.3)
+- **Whitepaper:** [PDF](whitepaper/money-without-a-shared-present.pdf) or [Markdown](whitepaper/money-without-a-shared-present.md) (working draft 0.4)
 - **Simulator:** [simulator/](simulator/) (v0.1, Python)
 - **Results:** [results/](results/) (the exact output of every experiment)
 
@@ -38,6 +38,7 @@ python3 step2b_experiments.py     # provisional blocks, merge, inactivity leak
 python3 step2c_dishonest_split.py # splits with double-voting validators
 python3 step2d_notary.py          # long splits with and without the notary rule
 python3 step2e_multi_notary.py     # several notary worlds: any-notary vs majority rule
+python3 step2f_strong_vs_leak.py   # strong vs leak-based finality: the majority rule and notary memory
 python3 earth_pool.py             # why Earth does not sample a smaller pool
 python3 results.py                # the complete 22-year run, plus ten more seeds
 python3 mutation_tests.py         # rules removed on purpose

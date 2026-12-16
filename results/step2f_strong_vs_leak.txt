@@ -1,0 +1,25 @@
+Reviewer's case: 61 / 29 split, strong finality on the 61 side.
+  no minimum (v0.3)   : 29-side leak finality -> after 21.3 days: CONFLICT with the 61 side
+  minimum 46 of 90    : 29-side leak finality -> never: no conflict
+  minimum 55 of 90    : 29-side leak finality -> never: no conflict
+  minimum 60 of 90    : 29-side leak finality -> never: no conflict
+
+Crash recovery (validators lost for good) under each minimum:
+  no minimum   | lose 30: 0.0 d | lose 35: 6.0 d | lose 40: 10.5 d | lose 44: 13.4 d | lose 45: 14.0 d
+  minimum 46   | lose 30: 0.0 d | lose 35: 6.0 d | lose 40: 10.5 d | lose 44: 13.4 d | lose 45: never
+  minimum 55   | lose 30: 0.0 d | lose 35: 6.0 d | lose 40: never | lose 44: never | lose 45: never
+  minimum 60   | lose 30: 0.0 d | lose 35: never | lose 40: never | lose 44: never | lose 45: never
+
+Double-signers needed for strong and leak finality to conflict (61 + M - 90):
+  minimum 46: 17 validators would have to sign both, and lose their whole bond
+  minimum 55: 26 validators would have to sign both, and lose their whole bond
+  minimum 60: 31 validators would have to sign both, and lose their whole bond
+
+Final rule (minimum 46 + notary memory): can the two sides both be final?
+ dishonest, signing both sides | majority side reaches notaries | majority side cut off from all worlds
+                             0 |                           safe |                                  safe
+                            10 |                           safe |                                  safe
+                            16 |                           safe |                                  safe
+                            17 |                           safe |                              CONFLICT
+                            20 |                           safe |                              CONFLICT
+                            29 |                           safe |                              CONFLICT
