@@ -6,9 +6,10 @@ Bitcoin assumes every participant learns about a new block within seconds. Betwe
 
 The central idea: separate what needs global coordination from what can run alone. Local payments never wait for other worlds; issuance is agreed in advance and settled late rather than wrongly.
 
-- **Whitepaper:** [PDF](whitepaper/money-without-a-shared-present.pdf) or [Markdown](whitepaper/money-without-a-shared-present.md) (working draft 0.4)
+- **Whitepaper:** [PDF](whitepaper/money-without-a-shared-present.pdf) or [Markdown](whitepaper/money-without-a-shared-present.md) (working draft 0.5)
 - **Simulator:** [simulator/](simulator/) (v0.1, Python)
 - **Results:** [results/](results/) (the exact output of every experiment)
+- **Theory:** [theory/](theory/) (companion paper: the value of a known schedule, with proofs)
 - **Formal model:** [formal/](formal/) (TLA+ specification of the budget rules, checked with TLC)
 
 ## Simulator v0.1: what it shows
@@ -42,6 +43,7 @@ python3 step2e_multi_notary.py     # several notary worlds: any-notary vs majori
 python3 step2f_strong_vs_leak.py   # strong vs leak-based finality: the majority rule and notary memory
 python3 earth_pool.py             # why Earth does not sample a smaller pool
 python3 value_of_schedule.py       # the value of knowing the schedule: data age with and without it
+python3 solar_system.py            # the 2T/P law and the value of the schedule for Venus, Mars, Jupiter, Saturn
 python3 results.py                # the complete 22-year run, plus ten more seeds
 python3 mutation_tests.py         # rules removed on purpose
 python3 charts.py                 # figures used in the whitepaper

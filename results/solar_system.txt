@@ -1,0 +1,12 @@
+Sanity check against known conjunction dates (2024-2026):
+  venus    2024-05-29..06-11, 2025-12-30..01-14
+  mars     2026-01-03..01-16
+  jupiter  2024-05-17..05-21, 2025-06-22..06-27, 2026-07-27..08-01
+  saturn   2024-02-28..03-01, 2025-03-12..03-13
+
+Blackouts 2027-2049 and the value of the schedule (closed form, mean of P^2 over the plan):
+link           silences  length (days)  light time (min) | V at g=1 h | V at g=1 day | limit 2T/P-type
+Earth-venus          17      1 to 16       2.2 to 14.4   |         80 |         14.7 |      104
+Earth-mars           10     10 to 17       3.2 to 22.2   |        100 |         16.0 |      143
+Earth-jupiter        20      4 to 6       32.9 to 53.7   |         60 |          6.6 |      207
+Earth-saturn         13      1 to 5       66.9 to 91.7   |         47 |          5.7 |      459

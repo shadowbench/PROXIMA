@@ -1,12 +1,12 @@
 # Money Without a Shared Present
 
-*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.4*
+*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.5*
 
 December 2026
 
 ## Abstract
 
-Bitcoin assumes that every participant can learn about a new block within seconds, so the whole network shares one present. Between planets this assumption fails: a signal takes 3 to 22 minutes to travel between Earth and Mars, and the Sun blocks communication for weeks every two years. Existing proposals either keep Mars as a dependent branch of Earth's chain or give it a separate currency with exchange-rate risk. We propose Proxima (PXA), a single currency for a multiplanetary civilization, in which each world runs its own sovereign chain with local finality, all worlds share one issuance policy, and value moves between worlds through settlement rules derived from the speed of light and published orbital data. Each world can operate alone through a blackout, no world is subordinate to another, and the system is designed to be tested first between Earth and the Moon. The central idea is to separate what needs global coordination from what can run alone: local payments never wait for other worlds, while issuance is agreed in advance and settled late rather than wrongly. An open simulator that runs Earth, the Moon and Mars on real orbital data for 22 years, through outages, network splits and attacks, finds no violation of these rules, and its results can be reproduced from the published code.
+Bitcoin assumes that every participant can learn about a new block within seconds, so the whole network shares one present. Between planets this assumption fails: a signal takes 3 to 22 minutes to travel between Earth and Mars, and the Sun blocks communication for weeks every two years. Existing proposals either keep Mars as a dependent branch of Earth's chain or give it a separate currency with exchange-rate risk. We propose Proxima (PXA), a single currency for a multiplanetary civilization, in which each world runs its own sovereign chain with local finality, all worlds share one issuance policy, and value moves between worlds through settlement rules derived from the speed of light and published orbital data. Each world can operate alone through a blackout, no world is subordinate to another, and the system is designed to be tested first between Earth and the Moon. The central idea is to separate what needs global coordination from what can run alone: local payments never wait for other worlds, while issuance is agreed in advance and settled late rather than wrongly. An open simulator that runs Earth, the Moon and Mars on real orbital data for 22 years, through outages, network splits and attacks, finds no violation of these rules, and its results can be reproduced from the published code. A companion paper proves that the budget rule is optimal and that knowing the schedule of silences makes Earth–Mars decisions up to 96 times fresher.
 
 ## The currency: Proxima (PXA)
 
@@ -74,7 +74,7 @@ All worlds share one currency and one issuance rule written into the protocol. N
 - **Fee burning.** Part of every transaction fee is destroyed. When the coins burned exceed the tail emission, total supply shrinks, so the currency becomes scarcer the more it is used, while security stays funded even if activity falls. In the long run supply settles where the coins issued equal the coins burned, so the more the currency is used, the scarcer it becomes. Fee burning follows Ethereum, which has destroyed part of every transaction fee since 2021.
 - **Issuance split: 50% floor, 50% activity.** In each period, half of all new issuance is shared equally among admitted worlds, a security floor that lets even a colony of a few hundred people pay for strong security. The other half is shared in proportion to the fees each world has burned, rewarding real economic activity. This half is a maximum, not a promise: no world receives more than the fixed ratio of issuance per burned coin set by the anti-fraud rule below, and any part of the activity half that this cap leaves unpaid is never created.
 - **Budgets fixed one epoch ahead.** During a blackout a world cannot know its current share of global activity, so the activity half of issuance is never computed live. Time is divided into epochs, and each world's budget for an epoch is calculated from burns proven in an earlier epoch, which every world has already received. Because conjunction dates are known decades in advance, epoch boundaries are placed so that every budget is fixed before a blackout begins. Each world therefore enters a blackout knowing exactly how many coins it may issue, and every other world knows the same figure.
-- **Every world computes the same budget.** Three rules ensure that all worlds reach the same figure. First, a world's burns count only if their proof was posted on its own chain by a deadline block height written inside the proof, never by the time the proof arrives, so every world counts the same proofs. Second, budgets are computed from burns older than the longest scheduled blackout plus the maximum light time, about one month, so every counted proof has physically reached every world; this delay is kept as short as physics allows, so that issuance follows a growing economy closely. Third, if an unscheduled outage still leaves a proof missing, a world issues only its equal floor share and holds back its activity share until the missing data arrives and shows its true share. Coins may be issued late, but never twice, and a world that pretends not to have received a proof only delays its own issuance. Each deferred activity share carries a unique identifier that is recorded when it is paid, so it can be settled only once. The list of admitted worlds is fixed in the same way: a newly admitted world enters the budget calculation only from an epoch set at its admission, at least one budget delay later, so every world calculates with the same list.
+- **Every world computes the same budget.** Three rules ensure that all worlds reach the same figure. First, a world's burns count only if their proof was posted on its own chain by a deadline block height written inside the proof, never by the time the proof arrives, so every world counts the same proofs. Second, budgets are computed from burns older than the longest scheduled blackout plus the maximum light time, about one month, so every counted proof has physically reached every world; this delay is kept as short as physics allows, so that issuance follows a growing economy closely, and no exact rule can use fresher data (section 15). Third, if an unscheduled outage still leaves a proof missing, a world issues only its equal floor share and holds back its activity share until the missing data arrives and shows its true share. Coins may be issued late, but never twice, and a world that pretends not to have received a proof only delays its own issuance. Each deferred activity share carries a unique identifier that is recorded when it is paid, so it can be settled only once. The list of admitted worlds is fixed in the same way: a newly admitted world enters the budget calculation only from an epoch set at its admission, at least one budget delay later, so every world calculates with the same list.
 - **Anti-fraud rules.** Each coin burned in fees earns its world at most half a coin of activity-based issuance: to gain 100 coins of issuance, a cheater would have to burn 200 coins in fake transactions, so faking activity always loses money. And only one world may be admitted per celestial body (section 9), so a body cannot be split into several worlds to collect several floor shares.
 - **Reserve for future worlds.** A portion of supply set aside at genesis funds the generous early years of each new world's halving clock.
 - **Issuance is proven, not trusted.** Headers alone cannot show how many coins a chain has created, so each home chain publishes with its headers a zero-knowledge validity proof: a short mathematical proof that every block followed the rules, including issuance and burning. Other worlds check the proof in milliseconds without replaying the chain, and refuse any coins from a chain whose proofs are missing or invalid.
@@ -202,7 +202,7 @@ The currency is scarce everywhere, but what people trade for it differs by world
 
 Energy shapes the design too. On the Moon and Mars every kilowatt is precious, which is one reason every world finalizes by vote rather than by proof of work, and computing power is spent only on useful validity proofs (sections 6 and 8).
 
-**Prices across worlds.** The coin always moves between worlds at exactly one to one, because a burn on one world mints the same amount on another. Its purchasing power need not match. During a blackout no value can cross, so prices on Mars and on Earth can drift apart, much as the euro buys different amounts in different member states. When contact returns, transfers and arbitrage pull prices back towards each other, within the limit set by the cost of shipping goods. How far purchasing power can diverge during a conjunction, and how quickly it converges afterwards, is an open question for the next version of the simulator (section 15).
+**Prices across worlds.** The coin always moves between worlds at exactly one to one, because a burn on one world mints the same amount on another. Its purchasing power need not match. During a blackout no value can cross, so prices on Mars and on Earth can drift apart, much as the euro buys different amounts in different member states. When contact returns, transfers and arbitrage pull prices back towards each other, within the limit set by the cost of shipping goods. How far purchasing power can diverge during a conjunction, and how quickly it converges afterwards, is an open question for the next version of the simulator (section 16).
 
 ## 11. Rollout: Moon, then Mars, then beyond
 
@@ -296,7 +296,34 @@ Buying votes by multiplying worlds would mean keeping a full pool of people on e
 
 These limits are part of the verification that each world runs on the others' proofs: a chain that issued beyond the ceiling would be refused at the border, like the over-issuing chain in section 13. No software rule is unchangeable in an absolute sense, and Bitcoin's supply cap is in the end protected the same way: removing these limits would require a hard fork that every holder can see and refuse.
 
-## 15. Open questions
+## 15. The general result: the value of a known schedule
+
+The budget rules of section 5 are an instance of a general result, developed in a companion paper, *The Value of Knowing When You Will Be Silent* (in the `theory/` folder of the repository). It does not depend on money or on space.
+
+**The problem.** Several independent nodes must each decide, at fixed times, a value that depends on everyone's data, exactly and without waiting. The only choice is how old the data used may be.
+
+**Three theorems.**
+
+1. *Not knowing the schedule is expensive.* A protocol that knows only how long a silence may last, but not when, must always use data older than the longest silence plus the longest delay, even while every link is healthy and even if silences are rare.
+2. *Knowing it is optimal.* A protocol that knows the schedule can use the freshest data the schedule guarantees has arrived. Between Earth and Mars, and among Earth, the Moon and Mars, no protocol of any kind can use fresher data at any decision.
+3. *Surprises cost time, never correctness.* When an unscheduled outage breaks the plan, holding the data-dependent part keeps every output exact, and nothing exact can be faster.
+
+The budget rule of section 5 is the second theorem at monthly granularity, and the hold rule is the third. A TLA+ model of the rules, checked exhaustively on small instances, is published with the simulator.
+
+**The 2T/P law.** For a link that is silent for a time P once every period T, knowing the schedule makes decisions fresher by a factor that tends to 2T/P as data moves faster. Measured on real orbits from 2027 to 2049:
+
+| Link | Silences | Decisions fresher by, with data sealed hourly |
+| --- | --- | --- |
+| Earth–Mars | 10, of 10 to 17 days | 96× measured on the exact plan (100× by the closed form) |
+| Earth–Venus | 17, of 1 to 16 days | 80× |
+| Earth–Jupiter | 20, of 4 to 6 days | 60× |
+| Earth–Saturn | 13, of 1 to 5 days | 47× |
+
+**What it means for Proxima.** With monthly epochs the gain is small, because sealing and the epoch length dominate. With daily budgets, issuance would follow each world's real economy with data about a week old instead of 24 days old, and with hourly budgets about four hours old instead of 17 days, at no cost in safety. Shorter epochs with schedule-aware cutoffs are the natural next version of the monetary rules.
+
+**Beyond space.** The same result applies to any system with planned silences: database replicas with maintenance windows, satellites with scheduled ground contacts, vessels and remote stations with daily contact hours. It is strongest where silences are rare and long: for a four-hour maintenance window once a month, the closed form gives a factor above 300.
+
+## 16. Open questions
 
 Most questions raised in earlier drafts are now answered in the sections above. What remains open is listed here.
 
