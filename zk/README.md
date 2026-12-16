@@ -1,5 +1,7 @@
 # Proxima: real STARK proofs of issuance
 
+**See also `recursive/`:** zero-knowledge proofs per world, folded into one proof for the whole system (Plonky2).
+
 Two provers built on the [Winterfell](https://github.com/facebook/winterfell) STARK library (0.13.1). Both use data from Mars, epochs 156 to 207 (one halving period) of simulator v0.2, seed 7.
 
 Run: `cargo run --release --bin cap` and `cargo run --release --bin rule` (Rust 1.97). Outputs are in `../results/zk_issuance_proof.txt` and `../results/zk_rule_proof.txt`.

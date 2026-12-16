@@ -1,0 +1,26 @@
+Data: Earth, Moon and Mars, epochs 156-207 (one halving period), simulator v0.2 seed 7. R = 1875000000000 keplers per epoch.
+
+World circuit built in 2.3 s (degree 2^14).
+System circuit built in 5.0 s (degree 2^15).
+
+LEVEL 1: one zero-knowledge proof per world
+  earth: accepted | 147 KB, proved in 4.54 s, verified in 6.2 ms | proven total 22033598099715 = simulator 22033598099715: true
+  moon : accepted | 147 KB, proved in 4.44 s, verified in 6.4 ms | proven total 21982095014249 = simulator 21982095014249: true
+  mars : accepted | 147 KB, proved in 4.35 s, verified in 6.4 ms | proven total 21945190268704 = simulator 21945190268704: true
+  Mars's per-epoch burns appear among its public inputs: false
+
+LEVEL 2: one proof that verifies all three world proofs
+  system: accepted | 152 KB, proved in 9.63 s, verified in 7.9 ms
+  public outputs: R = 1875000000000, per-world totals = [22033598099715, 21982095014249, 21945190268704], grand total = 65960883382668 keplers (659608.83 PXA), cap 52R = 97500000000000
+  number of public inputs: world proof 161, system proof 9
+
+CHEATS
+  1. Mars issues one kepler more than the rule in one epoch: no proof could be made (Partition containing Wire(Wire { row: 11, column: 25 }) was set twice with different values: 0 != 1)
+  2. Mars takes the larger term instead of the smaller: no proof could be made (Partition containing Wire(Wire { row: 17, column: 49 }) was set twice with different values: 0 != 1)
+  3a. Mars claims 100 PXA of burns it never made (gain 50 PXA), its own proof alone: ACCEPTED
+  3b. The same proof inside the system proof: no proof could be made (Partition containing Wire(Wire { row: 12649, column: 59 }) was set twice with different values: 1864647697016 != 1874647697016)
+  4a. Moon claims a floor one kepler larger, its own proof alone: ACCEPTED
+  4b. The same proof inside the system proof: no proof could be made (Partition containing VirtualTarget { index: 18661 } was set twice with different values: 125000000001 != 125000000000)
+  5. Honest world proofs, but Mars's burns opened with one kepler changed: no proof could be made (Partition containing Wire(Wire { row: 12649, column: 59 }) was set twice with different values: 1864647697016 != 1864647697017)
+  6. Honest system proof with the grand total edited by one kepler: rejected by the verifier
+  7. Honest system proof presented with a different R: rejected by the verifier

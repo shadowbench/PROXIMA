@@ -3,3 +3,4 @@ __pycache__/
 formal/states/
 formal/*_TTrace_*.tla
 zk/target/
+zk/recursive/target/
