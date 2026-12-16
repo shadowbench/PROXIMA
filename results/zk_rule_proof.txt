@@ -1,0 +1,8 @@
+Mars, epochs 156-207: proving that issuance equals the full rule in every epoch
+
+1. Honest history: ACCEPTED | proof 174354 bytes, 127-bit conjectured security, proved in 15 ms, verified in 0.8 ms
+   total issued in the proof: 21945190268704 keplers; in the simulator: 21945190268704 keplers; equal: true
+2. One kepler more than the rule allows, in one epoch: REJECTED by the verifier (constraint evaluations over the out-of-domain frame are inconsistent)
+3. One kepler less than the rule allows, in one epoch: REJECTED by the verifier (constraint evaluations over the out-of-domain frame are inconsistent)
+4. Takes the larger term instead of the smaller: REJECTED by the verifier (constraint evaluations over the out-of-domain frame are inconsistent)
+5. Divides by a smaller total of burns than the public one: REJECTED by the verifier (constraint evaluations over the out-of-domain frame are inconsistent)

@@ -8,5 +8,5 @@ Public claim: issued 219451.90268704 PXA, burned 307694.25581061 PXA in total
 
 Scaling: synthetic histories that follow the rule
    255 epochs (21 years): ACCEPTED | proof 123744 bytes, 127-bit conjectured security, proved in 29 ms, verified in 0.7 ms
-   4095 epochs (336 years): ACCEPTED | proof 152380 bytes, 127-bit conjectured security, proved in 665 ms, verified in 1.1 ms
-   65535 epochs (5383 years): ACCEPTED | proof 184761 bytes, 127-bit conjectured security, proved in 13285 ms, verified in 1.5 ms
+   4095 epochs (336 years): ACCEPTED | proof 152380 bytes, 127-bit conjectured security, proved in 684 ms, verified in 1.3 ms
+   65535 epochs (5383 years): ACCEPTED | proof 184761 bytes, 127-bit conjectured security, proved in 13626 ms, verified in 1.5 ms
