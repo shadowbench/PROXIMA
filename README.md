@@ -6,7 +6,7 @@ Bitcoin assumes every participant learns about a new block within seconds. Betwe
 
 The central idea: separate what needs global coordination from what can run alone. Local payments never wait for other worlds; issuance is agreed in advance and settled late rather than wrongly.
 
-- **Whitepaper:** [PDF](whitepaper/money-without-a-shared-present.pdf) or [Markdown](whitepaper/money-without-a-shared-present.md) (working draft 0.6)
+- **Whitepaper:** [PDF](whitepaper/money-without-a-shared-present.pdf) or [Markdown](whitepaper/money-without-a-shared-present.md) (working draft 0.7)
 - **Simulator:** [simulator/](simulator/) (v0.1, Python)
 - **Results:** [results/](results/) (the exact output of every experiment)
 - **Theory:** [theory/](theory/) (companion paper: the value of a known schedule, with proofs)
@@ -48,6 +48,7 @@ python3 frontier.py                # freshness against lateness without the sche
 python3 hub_rule.py                # exhaustive check of the hub rule (Theorem 4)
 python3 core_rule.py 1 3           # brute-force optimality test of the core rule (Theorem 5), three nodes
 python3 results.py                # the complete 22-year run, plus ten more seeds
+python3 world_farming.py           # what an empty new world would receive under the v0.1 issuance rule
 python3 mutation_tests.py         # rules removed on purpose
 python3 charts.py                 # figures used in the whitepaper
 ```

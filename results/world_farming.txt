@@ -1,0 +1,21 @@
+Total PXA in circulation at the end of the 22-year run: 4,047,405
+
+One new world with NO economic activity, under the v0.1 rules:
+  after  4.27 years: floor minted  1,275,000 + reserve 2,400,000 =  3,675,000 PXA ( 90.8% of the whole supply)
+  after  8.50 years: floor minted  1,937,500 + reserve 2,400,000 =  4,337,500 PXA (107.2% of the whole supply)
+  after 17.10 years: floor minted  2,437,500 + reserve 2,400,000 =  4,837,500 PXA (119.5% of the whole supply)
+  after 30.00 years: floor minted  2,682,812 + reserve 2,400,000 =  5,082,812 PXA (125.6% of the whole supply)
+  and then 1,562 PXA per epoch for ever, per world
+
+Many empty worlds (one per asteroid), 17 years after founding:
+    1 outposts:    4,837,500 PXA created =   1.2 times today's supply; holders keep  45.6% of their share
+    5 outposts:   14,787,500 PXA created =   3.7 times today's supply; holders keep  21.5% of their share
+   20 outposts:   51,350,000 PXA created =  12.7 times today's supply; holders keep   7.3% of their share
+  100 outposts:  246,350,000 PXA created =  60.9 times today's supply; holders keep   1.6% of their share
+
+With a fixed global pool instead (issuance independent of the number of worlds):
+  dilution of holders by new worlds: 0%, whatever their number
+    1 outposts take   25% of an equally split floor (half the pool), leaving the 3 real worlds   75%
+    5 outposts take   62% of an equally split floor (half the pool), leaving the 3 real worlds   38%
+   20 outposts take   87% of an equally split floor (half the pool), leaving the 3 real worlds   13%
+  100 outposts take   97% of an equally split floor (half the pool), leaving the 3 real worlds    3%
