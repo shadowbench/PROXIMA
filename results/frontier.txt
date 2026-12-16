@@ -1,0 +1,7 @@
+schedule-aware rule : staleness average    4.3 h, late decisions 0.00%
+oblivious, margin    0 d: staleness always     1.4 h, late decisions 1.71%, late by 7.0 days on average, 17.0 at most
+oblivious, margin    1 d: staleness always    25.4 h, late decisions 1.58%, late by 6.5 days on average, 16.0 at most
+oblivious, margin    3 d: staleness always    73.4 h, late decisions 1.33%, late by 5.6 days on average, 14.0 at most
+oblivious, margin    7 d: staleness always   169.4 h, late decisions 0.83%, late by 3.8 days on average, 10.0 at most
+oblivious, margin   12 d: staleness always   289.4 h, late decisions 0.25%, late by 2.0 days on average, 5.0 at most
+oblivious, margin   17 d: staleness always   409.4 h, late decisions 0.00%

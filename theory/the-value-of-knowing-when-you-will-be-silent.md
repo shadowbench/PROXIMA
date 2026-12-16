@@ -10,7 +10,7 @@ Distributed systems theory treats network partitions as unpredictable: a link ma
 
 We define *timely exact coordination*: at fixed decision times, every node must output a value that depends on the data of every node, without waiting and without error. All our lower bounds follow from one *silence lemma*: no node may count data that was still open when a silence it cannot rule out began. From it we prove three theorems. First, a protocol that knows only bounds on delays and partitions must base every decision on data at least as old as the worst partition plus the worst delay, at every moment, even when the network is healthy, and even if partitions are known to be rare. Second, a protocol that knows the contact plan can use the freshest data the plan guarantees has arrived; no clock-driven protocol does better at any decision, and wherever the plan silences a cut, as between Earth and Mars or among Earth, the Moon and Mars, no protocol of any kind does. Third, when reality breaks the plan, a hold rule keeps every output exact and gives up only the timeliness of the data-dependent part.
 
-We call the ratio of the two staleness figures the *value of knowing when you will be silent*, and give it a closed form: for a silence of length P every period T it tends to 2T/P as data moves faster. For hourly coordination between Earth and Mars from 2027 to 2049, knowing the schedule lowers the average age of the data used from 17 days to about 4 hours, a factor of 96, with exactly the same guarantees; for Venus, Jupiter and Saturn the factor is between 47 and 80, and for Earth systems with planned maintenance windows it can exceed 300. Small instances of the protocol are checked exhaustively with the TLA+ model checker.
+We call the ratio of the two staleness figures the *value of knowing when you will be silent*, and give it a closed form: for a silence of length P every period T it tends to 2T/P as data moves faster. For hourly coordination between Earth and Mars from 2027 to 2049, knowing the schedule lowers the average age of the data used from 17 days to about 4 hours, a factor of 96, with exactly the same guarantees; for Venus, Jupiter and Saturn the factor is between 47 and 80, and for Earth systems with planned maintenance windows it can exceed 300. These factors compare protocols that are never late; a protocol willing to be late on about 2% of decisions, by up to 17 days, can use fresh data without the schedule, and we map that trade-off too. Small instances of the protocol are checked exhaustively with the TLA+ model checker.
 
 ## 1. Introduction
 
@@ -71,7 +71,9 @@ s_k = \tau_k - \theta_k
 
 The shorter the staleness, the more closely decisions follow reality: a colony whose economy grows tenfold is rewarded weeks sooner.
 
-**Sensitivity.** We assume F depends on every node's latest data. Formally, for every pair of distinct nodes i and j, every cutoff θ and every ε > 0, there are two data histories that differ only in records of node i that are stamped before θ and reach node i during the last ε of its sealing window, between θ + g − ε and θ + g, and that give node j different outputs. A share divided in proportion to activity has this property: a late-arriving record of what one world did changes every world's share. Without it, a node could ignore another node's data and the problem would be trivial.
+**Sensitive data.** The lower bounds need the output to depend on other nodes' latest data, and this is a property of the data at hand, not only of the rule F. We say the data of an execution is *sensitive at cutoff θ across a cut* if there are nodes i and j on opposite sides of the cut such that, for every ε > 0, the correct output F\_j at cutoff θ can be changed by changing only records of node i that are stamped before θ and reach node i during the last ε of its sealing window, between θ + g − ε and θ + g. Late records may be of any size.
+
+For a share divided in proportion to activity, with or without a cap proportional to a node's own activity, data is sensitive at every cutoff and across every cut as soon as any node has recorded any activity: take a node j whose activity is positive and any node i on the other side; a large enough late record of node i lowers node j's share. The only data that is not sensitive is the empty history, in which every share is zero whatever cutoff is used. A rule F whose outputs ignore other nodes' data is never sensitive, and for it the problem is trivial. All lower bounds below are stated for sensitive data.
 
 **The guaranteed cutoff.** For a contact plan A and a decision time τ, the freshest cutoff whose data the plan guarantees has reached every node by τ, directly or through relays, is:
 
@@ -87,7 +89,7 @@ Every lower bound in this paper follows from one lemma about silence.
 
 **Silent cuts.** A *cut* is a split of the nodes into two non-empty groups S and T. Fix a decision time τ and a time t₁ < τ. The cut is *silent from t₁ to τ* if the model allows every message sent across the cut at or after t₁, in either direction, to be delivered after τ. In the scheduled model this means A\_ab(t₁) > τ for every pair a, b on opposite sides; because deadlines never decrease, it then holds for every later sending time too.
 
-> **Lemma 1 (silence lemma).** Let a deterministic protocol decide at time τ with cutoff θ in some execution E. If some cut is silent from t₁ to τ for a time t₁ < θ + g, the protocol is not exact: in some execution, some node outputs a wrong value.
+> **Lemma 1 (silence lemma).** Let a deterministic protocol decide at time τ with cutoff θ in some execution E. If some cut is silent from t₁ to τ for a time t₁ < θ + g, and the data of E is sensitive at θ across that cut, the protocol is not exact: in some execution, some node outputs a wrong value.
 
 In words: no node may count data that was still open when a silence it cannot rule out began, however healthy the network looks afterwards.
 
@@ -97,11 +99,11 @@ In words: no node may count data that was still open when a silence it cannot ru
 
 *Step 1: the cutoff survives the removal of every late delivery.* R\_m is E up to τ. For q ≥ 1, R\_q and R\_{q−1} are identical up to time c\_q and differ there in one delivery, to a node r. Say r is in S; the other case is symmetric. We claim that every node in T has the same view at τ in both executions. By induction over the finitely many events between c\_q and τ: nodes in T receive crossing messages sent before t₁, which were sent before c\_q and are the same in both; they receive no late message after c\_q, because the only late deliveries kept are at or before c\_q, and all others arrive after τ; and they receive messages from other nodes in T, which by induction were sent at the same times with the same contents, and so are delivered at the same times. Take any node k in T. It has the same view at τ, so it outputs the same cutoff in both executions, and since all nodes of an exact protocol output the same cutoff, the cutoff of R\_{q−1} equals that of R\_q. Going down from q = m to q = 1, the nodes of R₀ decide at τ with cutoff θ.
 
-*Step 2: the silent execution cannot be exact.* In R₀ no late message arrives by τ. Pick i in S and j in T, and ε with t₀ − ε > t₁. By sensitivity there is a second history that differs from that of R₀ only in records reaching node i between t₀ − ε and t₀ and that changes F\_j at cutoff θ. Run the same delivery rule on it. Node i, and later other nodes of S, may behave differently from time t₀ − ε > t₁ on, but every crossing message they send from then on is late and arrives after τ. By the same induction as in Step 1, every node in T has the same view at τ in both executions. So node j outputs the same value and the same cutoff θ in both, although the correct values differ. In one of them it is wrong. ∎
+*Step 2: the silent execution cannot be exact.* In R₀ no late message arrives by τ. Let i and j be the nodes on opposite sides that sensitivity provides, say i in S and j in T, and pick ε with t₀ − ε > t₁. R₀ has the same data as E, so by sensitivity there is a second history that differs from that of R₀ only in records reaching node i between t₀ − ε and t₀ and that changes F\_j at cutoff θ. Run the same delivery rule on it. Node i, and later other nodes of S, may behave differently from time t₀ − ε > t₁ on, but every crossing message they send from then on is late and arrives after τ. By the same induction as in Step 1, every node in T has the same view at τ in both executions. So node j outputs the same value and the same cutoff θ in both, although the correct values differ. In one of them it is wrong. ∎
 
-> **Theorem 1 (the cost of not knowing).** In the oblivious model with family F(Δ, P), every deterministic protocol that solves timely exact coordination has staleness at least g + Δ + P at every decision, in every execution, including executions in which no partition ever occurs.
+> **Theorem 1 (the cost of not knowing).** In the oblivious model with family F(Δ, P), every deterministic protocol that solves timely exact coordination has staleness at least g + Δ + P at every decision, in every execution whose data is sensitive, including executions in which no partition ever occurs.
 
-**Proof.** Suppose some execution decides at τ with θ + g > τ − Δ − P, and pick t₁ with τ − Δ − P < t₁ < θ + g. The family allows any message sent at u ≥ t₁ to be delivered at u + Δ + P > τ, so every cut is silent from t₁ to τ, and Lemma 1 applies. ∎
+**Proof.** Suppose some execution decides at τ with θ + g > τ − Δ − P, and pick t₁ with τ − Δ − P < t₁ < θ + g. The family allows any message sent at u ≥ t₁ to be delivered at u + Δ + P > τ, so every cut is silent from t₁ to τ, including one across which the data is sensitive, and Lemma 1 applies. ∎
 
 The surprising part is the last clause of the theorem. A protocol could watch the network, see that every link is healthy and try to use fresher data. It cannot do so safely: all nodes must decide at the same moment with the same cutoff, and what one node has just observed cannot reach the others before a silence that might start now.
 
@@ -127,9 +129,9 @@ We assume the supremum defining θ\*\_A is attained, as it is whenever cutoffs l
 >
 > (a) the schedule-aware rule, with every node relaying what it receives, solves timely exact coordination;
 >
-> (b) no exact, timely protocol whose cutoffs depend only on the clock and the plan uses a fresher cutoff than θ\*\_A(τ\_k) at any decision;
+> (b) no exact, timely protocol whose cutoffs depend only on the clock and the plan uses a fresher cutoff than θ\*\_A(τ\_k) at any decision, provided some data is sensitive across every cut;
 >
-> (c) if, for every θ′ > θ\*\_A(τ\_k), the plan makes some cut silent from θ′ + g to τ\_k, then no exact, timely protocol of any kind, even one that watches the network, uses a fresher cutoff than θ\*\_A(τ\_k) at decision k, in any execution.
+> (c) if, for every θ′ > θ\*\_A(τ\_k), the plan makes some cut silent from θ′ + g to τ\_k, then on data sensitive across that cut no exact, timely protocol of any kind, even one that watches the network, uses a fresher cutoff than θ\*\_A(τ\_k) at decision k, in any execution.
 
 **Proof.**
 
@@ -144,6 +146,18 @@ We assume the supremum defining θ\*\_A is attained, as it is whenever cutoffs l
 **Corollary 2 (Earth, Moon and Mars).** Suppose Earth and the Moon reach Mars through the same deadline function A\_M, the same in both directions, that Earth and the Moon are joined by a link with deadline A\_L, also the same in both directions, and that the Mars link is never faster: A\_M(s) ≥ A\_L(s). Then relaying through a third world never beats the direct link to Mars, θ\*\_A(τ) is set by A\_M alone, and for every θ′ > θ\*\_A(τ) the cut that separates Mars from Earth and the Moon is silent from θ′ + g to τ. The schedule-aware rule is again optimal among all protocols, at every decision.
 
 In both corollaries no amount of watching the network helps, and in the three-world case the fast Earth–Moon link does not help either: the slowest world sets the pace for all three. For general networks in which no silent cut exists, part (b) still holds, and whether an adaptive protocol can do better is open (section 10).
+
+**Proposition 2 (imperfect clocks).** Suppose every node's clock is within ε of true time. Let each node seal when its own clock reads θ + g and decide when its own clock reads τ, with the cutoff
+
+```latex
+\theta^{\varepsilon}_A(\tau) = \sup \{ \theta : G_{ij}(\theta + g + \varepsilon) \le \tau - \varepsilon \ \text{for every pair } i \ne j \}
+```
+
+Then the schedule-aware rule remains exact and timely, and on a healthy link its staleness grows by at most 2ε.
+
+**Proof.** A node seals at a true time no later than θ + g + ε, so its snapshot reaches every node by G(θ + g + ε) ≤ τ − ε. A node decides at a true time no earlier than τ − ε, so it holds every snapshot. Records are still counted by the timestamp written inside them, so all nodes count the same ones. On a healthy link G(s) = s + Δ, which gives staleness g + Δ + 2ε. ∎
+
+Whether 2ε is also a lower bound is open.
 
 **Why this is more than a constant.** The oblivious bound is the same at every moment: g + Δ + P. The schedule-aware staleness τ\_k − θ\*\_A(τ\_k) moves with the plan. When the link is healthy it is only g plus the current light delay; it rises to the full blackout only for decisions whose data would otherwise be caught in a scheduled conjunction. Theorem 1 and Theorem 2 together say exactly what knowledge of the schedule buys: the difference, at each decision, between g + Δ + P and τ\_k − θ\*\_A(τ\_k).
 
@@ -233,6 +247,29 @@ Nothing in the theorems is about planets. The table applies Proposition 1 to fou
 
 The first two rows are where the result matters most outside space. A system that must stay exact and on time through a planned outage, but treats that outage as if it could start at any moment, pays for it permanently. Knowing the window confines the cost to the window.
 
+### 7.4 The fair comparison: freshness against lateness
+
+The factor V compares protocols that are never late. A protocol that does not know the schedule has a cheaper option, which Theorem 3 makes safe: use fresh data, and hold the data-dependent part whenever the data has not arrived. It gives up timeliness instead of freshness. An honest account of what the schedule is worth must include this option.
+
+For hourly Earth–Mars decisions from 2027 to 2049 with g of one hour, an oblivious protocol that uses a fixed safety margin m and holds when data is missing gets:
+
+| Protocol | Age of the data used | Decisions that are late | How late |
+| --- | --- | --- | --- |
+| Oblivious, no margin | 1.4 hours, always | 1.7% | 7 days on average, 17 at most |
+| Oblivious, margin of 3 days | 3.1 days, always | 1.3% | 5.6 days on average, 14 at most |
+| Oblivious, margin of 7 days | 7.1 days, always | 0.8% | 3.8 days on average, 10 at most |
+| Oblivious, margin of 17 days | 17.1 days, always | none |  |
+| Schedule-aware | 4.3 hours on average | none |  |
+
+Without the schedule there is a frontier: every hour of margin buys fewer late decisions at the price of permanently older data, and only the full 17 days removes lateness. The schedule-aware rule sits off that frontier: never late, with data almost as fresh as the no-margin protocol. Since a schedule-aware protocol can also imitate any oblivious one, knowledge of the schedule dominates.
+
+So the value of the schedule depends on what lateness costs:
+
+- **Where a decision cannot be late**, the full factor V applies. Examples are admission and rate limits that must answer now, auctions and settlements that clear at a fixed time, dispatch of power or bandwidth for the next interval, and coordinated manoeuvres. For these, a held decision is a missed one.
+- **Where a late decision is acceptable**, the schedule is worth the removal of lateness: for Earth and Mars, 1.7% of decisions, each late by a week on average, in bursts of up to 17 days. It is also worth knowing *in advance* which decisions would be late, so that anything depending on them can be planned.
+
+Proxima's issuance is of the second kind for its activity share and of the first kind for its floor share, which is why the design pays the floor on time and lets the schedule keep the activity share on time as well. Code: `frontier.py`.
+
 ## 8. Machine-checked evidence
 
 Beyond the proofs, we checked small instances exhaustively. The TLA+ specification `Budget.tla` models two worlds over six epochs, each burning 0 or 1 units of fees per epoch, with a pool shared in proportion to burns and capped at each world's burns. A blackout delays the proofs of epoch 1 by up to two epochs. The TLC model checker explored every choice of burns and every order and timing of message delivery that each configuration allows.
@@ -268,7 +305,7 @@ The proofs in this draft have not yet been checked by independent readers, and t
 
 1. **Networks without a silent cut.** Part (c) of Theorem 2 needs a silent cut. In a network where information can always trickle through some path, so that no cut is fully silent, it is open whether a protocol that watches the network can beat the schedule-aware rule, and by how much.
 2. **Randomized protocols.** The lower bounds are proved for deterministic protocols. Randomization breaks some impossibility results in distributed computing; whether it helps here, for example by accepting a small probability of disagreement, is open.
-3. **Imperfect clocks.** We assume a perfect global clock. With clock skew ε, decisions are only ε-simultaneous, and the bounds should shift by terms in ε.
+3. **Imperfect clocks.** Proposition 2 shows the rule survives clock error ε at a cost of at most 2ε. A matching lower bound is open.
 4. **Byzantine nodes.** Faulty or dishonest nodes are excluded from the model and handled in the currency by validity proofs and finality certificates. A combined model, where some nodes lie about their data or their seals, is future work.
 5. **Plans that are almost right.** Real plans have uncertainty: a conjunction's edges depend on antenna power and solar activity. A probabilistic plan would give a staleness that depends on the risk accepted; Theorem 3 covers only the case where the plan is either respected or broken.
 6. **General verification.** The TLA+ checks cover two worlds and six epochs. Larger instances, and a proof in a theorem prover such as TLAPS or Coq, would make the results unconditional.
