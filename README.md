@@ -45,6 +45,7 @@ python3 earth_pool.py             # why Earth does not sample a smaller pool
 python3 value_of_schedule.py       # the value of knowing the schedule: data age with and without it
 python3 solar_system.py            # the 2T/P law and the value of the schedule for Venus, Mars, Jupiter, Saturn
 python3 frontier.py                # freshness against lateness without the schedule
+python3 hub_rule.py                # exhaustive check of the hub rule (Theorem 4)
 python3 results.py                # the complete 22-year run, plus ten more seeds
 python3 mutation_tests.py         # rules removed on purpose
 python3 charts.py                 # figures used in the whitepaper

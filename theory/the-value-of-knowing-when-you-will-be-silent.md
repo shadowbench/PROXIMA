@@ -8,7 +8,7 @@ December 2026
 
 Distributed systems theory treats network partitions as unpredictable: a link may fail at any moment, for any length of time. Between planets this is not true. The longest silences, solar conjunctions, are fixed by orbital mechanics and known decades in advance. This paper asks what that knowledge is worth.
 
-We define *timely exact coordination*: at fixed decision times, every node must output a value that depends on the data of every node, without waiting and without error. All our lower bounds follow from one *silence lemma*: no node may count data that was still open when a silence it cannot rule out began. From it we prove three theorems. First, a protocol that knows only bounds on delays and partitions must base every decision on data at least as old as the worst partition plus the worst delay, at every moment, even when the network is healthy, and even if partitions are known to be rare. Second, a protocol that knows the contact plan can use the freshest data the plan guarantees has arrived; no clock-driven protocol does better at any decision, and wherever the plan silences a cut, as between Earth and Mars or among Earth, the Moon and Mars, no protocol of any kind does. Third, when reality breaks the plan, a hold rule keeps every output exact and gives up only the timeliness of the data-dependent part.
+We define *timely exact coordination*: at fixed decision times, every node must output a value that depends on the data of every node, without waiting and without error. All our lower bounds follow from one *silence lemma*: no node may count data that was still open when a silence it cannot rule out began. From it we prove four theorems. First, a protocol that knows only bounds on delays and partitions must base every decision on data at least as old as the worst partition plus the worst delay, at every moment, even when the network is healthy, and even if partitions are known to be rare. Second, a protocol that knows the contact plan can use the freshest data the plan guarantees has arrived; no clock-driven protocol does better at any decision, and wherever the plan silences a cut, as between Earth and Mars or among Earth, the Moon and Mars, no protocol of any kind does. Third, when reality breaks the plan, a hold rule keeps every output exact and gives up only the timeliness of the data-dependent part. Fourth, for two nodes we characterize exactly when watching the network helps: never when a silence cuts both directions, and by a precise amount when one direction is guaranteed. Knowing when, or having one channel that cannot fail, are the only two ways out of the first theorem.
 
 We call the ratio of the two staleness figures the *value of knowing when you will be silent*, and give it a closed form: for a silence of length P every period T it tends to 2T/P as data moves faster. For hourly coordination between Earth and Mars from 2027 to 2049, knowing the schedule lowers the average age of the data used from 17 days to about 4 hours, a factor of 96, with exactly the same guarantees; for Venus, Jupiter and Saturn the factor is between 47 and 80, and for Earth systems with planned maintenance windows it can exceed 300. These factors compare protocols that are never late; a protocol willing to be late on about 2% of decisions, by up to 17 days, can use fresh data without the schedule, and we map that trade-off too. Small instances of the protocol are checked exhaustively with the TLA+ model checker.
 
@@ -26,7 +26,7 @@ We study it through a problem that any shared resource faces, such as a currency
 2. **The silence lemma:** a single indistinguishability argument from which every lower bound follows (section 4).
 3. **Theorem 1:** a protocol that knows only bounds on delays and partitions must use data at least as old as the worst partition plus the worst delay, at every decision, even when the network is healthy and even when partitions are rare (section 4).
 4. **Theorem 2:** a protocol that knows the contact plan can use the freshest data the plan guarantees has arrived. No clock-driven protocol does better at any decision; and wherever the plan silences a cut, which covers two worlds and the Earth–Moon–Mars system, no protocol of any kind does (section 5).
-5. **Theorem 3:** when an unscheduled outage breaks the plan, a hold rule keeps every output exact and delays only the data-dependent part, and nothing exact can be faster (section 6).
+5. **Theorem 3:** when an unscheduled outage breaks the plan, a hold rule keeps every output exact and delays only the data-dependent part, and nothing exact can be faster (section 6). Theorem 4: for two nodes, a complete answer to when watching the network helps: never across a silence that cuts both directions, and by an exact amount when one direction is guaranteed (section 5.1).
 6. **The 2T/P law:** a closed form for the value of the schedule, measured on real orbits for Mars (96 times fresher for hourly decisions), Venus, Jupiter and Saturn, and applied to Earth systems with planned outages (section 7); and exhaustive model checking of small instances with TLA+ (section 8).
 
 The results come from designing a currency for a multiplanetary civilization ([Money Without a Shared Present](https://github.com/shadowbench/PROXIMA)), but they do not depend on money or on space. Any system with predictable silences can use them: satellites in orbit, submarines, polar stations, aircraft, or data centres with planned maintenance windows.
@@ -161,6 +161,36 @@ Whether 2ε is also a lower bound is open.
 
 **Why this is more than a constant.** The oblivious bound is the same at every moment: g + Δ + P. The schedule-aware staleness τ\_k − θ\*\_A(τ\_k) moves with the plan. When the link is healthy it is only g plus the current light delay; it rises to the full blackout only for decisions whose data would otherwise be caught in a scheduled conjunction. Theorem 1 and Theorem 2 together say exactly what knowledge of the schedule buys: the difference, at each decision, between g + Δ + P and τ\_k − θ\*\_A(τ\_k).
 
+### 5.1 When watching the network helps: one guaranteed direction
+
+Corollaries 1 and 2 say that watching the network is useless when a silence cuts both directions at once. The opposite case is just as sharp: if one direction is guaranteed, watching helps, and we can say exactly how much. This settles the two-node case completely.
+
+Take two nodes a and b and a decision time τ. Let u\* be the latest time at which a message sent by a is still guaranteed to reach b by τ:
+
+```latex
+u^* = \max \{ u : A_{ab}(u) \le \tau \}
+```
+
+and name the nodes so that a is the one with the later such time. We call a the *hub*.
+
+**The hub rule.** At time u\*, the hub looks at what it has actually received. Let θ̂ be the freshest cutoff with θ̂ + g ≤ u\* for which the hub holds b's sealed snapshot. The hub sends b the pair (θ̂, its own snapshot at θ̂). At τ both nodes use the fresher of θ̂ and the guaranteed cutoff θ\*\_A(τ).
+
+> **Theorem 4 (when watching helps).** For two nodes in the scheduled model:
+>
+> (a) the hub rule solves timely exact coordination, and its cutoff is never older than θ\*\_A(τ);
+>
+> (b) it is optimal among all protocols: on sensitive data, if any exact, timely protocol uses a cutoff θ fresher than θ\*\_A(τ) in some execution, then in that execution a message that b sent during the last moments of its sealing window for θ reached the hub by u\*.
+
+In words: fresher data than the schedule guarantees can be used exactly when it happens to arrive early enough for the receiver to confirm it through a channel that cannot fail. A guaranteed way back turns one node's luck into something both can act on.
+
+**Proof.** (a) The hub's message leaves at u\* and so reaches b by τ. If θ̂ is the fresher cutoff, the hub holds both snapshots at u\*, and b holds its own and receives the hub's; both learn θ̂ from the same message. If θ\*\_A(τ) is fresher, both hold both snapshots by τ by definition of θ\*\_A, and both know θ̂, so both make the same choice.
+
+(b) Let E use θ > θ\*\_A(τ), write t₀ = θ + g, and pick any t₁ with θ\*\_A(τ) + g < t₁ < t₀. One of the two deadlines at t₁ exceeds τ. If both do, the cut is silent and Lemma 1 gives a contradiction. Otherwise, by the choice of names, A\_ab(t₁) ≤ τ < A\_ba(t₁), and so t₁ ≤ u\*. Suppose, for contradiction, that no message sent by b at or after t₁ reaches a by u\*. Call *late* every message from b sent at or after t₁, and every message from a sent after u\*; the plan allows each of them to be delivered after τ. Remove their deliveries before τ one at a time, from the latest to the earliest, as in Lemma 1. When a delivery to a at time c is removed, c > u\*, so everything a sends afterwards is late and b's view at τ is unchanged. When a delivery to b at time c is removed, the message was sent after u\* ≥ t₁, so everything b sends afterwards is late and a's view at τ is unchanged. In each step one node keeps its view, hence its cutoff, and by agreement so does the other. In the final execution a receives nothing that b sent from t₁ on. Changing b's records in the last moments before t₀, after t₁, changes the correct output of a on sensitive data but not a's view: a is wrong in one of the two executions. Since t₁ can be taken as close to t₀ as we like, the claim follows. ∎
+
+**Two exits from Theorem 1.** Theorem 1 prices ignorance of the schedule at the full length of the worst silence. There are exactly two ways out. One is to know *when* the silence comes (Theorem 2). The other is to have one direction that cannot fall silent (Theorem 4): then the staleness of a healthy execution is g, plus the *actual* delay from b to the hub, plus the guaranteed delay back, with no knowledge of when the other direction may fail. If neither is available, Lemma 1 leaves no third way.
+
+For more than two nodes the hub rule still works whenever one node has a guaranteed link to every other: it reports at u\* the freshest cutoff for which it holds every snapshot, with its own. Whether it is optimal there, and what replaces it when no such node exists, is open (section 10).
+
 ## 6. Theorem 3: when reality breaks the plan
 
 A plan can be wrong. A solar storm, a broken relay or a failed antenna can hold messages past their scheduled deadlines. No protocol can then be both exact and timely: the missing data might be anything. The question is what to give up.
@@ -283,7 +313,7 @@ Beyond the proofs, we checked small instances exhaustively. The TLA+ specificati
 | Wrong plan (blackout not planned), hold rule | holds | violated | A plan that misses a blackout costs timeliness, not exactness |
 | Wrong plan, missing data counted as zero | violated | holds | Same, without the hold rule: counterexample found |
 
-Each violated property comes with a counterexample trace, published with the specification in the `formal/` folder of the [repository](https://github.com/shadowbench/PROXIMA). The checks cover only these small instances: they confirm the theorems where they can be enumerated, and they do not replace general proofs.
+Each violated property comes with a counterexample trace, published with the specification in the `formal/` folder of the [repository](https://github.com/shadowbench/PROXIMA). The hub rule of Theorem 4 was checked separately by enumeration (hub\_rule.py): in all 2,985,984 executions of a six-step model with delays of up to three steps, both nodes were exact and on time, and the data used was fresher than the schedule-aware rule's in two thirds of them. The checks cover only these small instances: they confirm the positive results where they can be enumerated, and they do not replace general proofs or test the lower bounds.
 
 ## 9. Related work
 
@@ -303,7 +333,7 @@ Each violated property comes with a counterexample trace, published with the spe
 
 The proofs in this draft have not yet been checked by independent readers, and the model is deliberately simple. What remains open:
 
-1. **Networks without a silent cut.** Part (c) of Theorem 2 needs a silent cut. In a network where information can always trickle through some path, so that no cut is fully silent, it is open whether a protocol that watches the network can beat the schedule-aware rule, and by how much.
+1. **Many nodes without a silent cut or a hub.** For two nodes the picture is complete: a silent cut makes watching the network useless (Theorem 2), and one guaranteed direction makes it useful by exactly the amount Theorem 4 gives. For three or more nodes with neither a silent cut nor a hub, the optimal protocol is unknown.
 2. **Randomized protocols.** The lower bounds are proved for deterministic protocols. Randomization breaks some impossibility results in distributed computing; whether it helps here, for example by accepting a small probability of disagreement, is open.
 3. **Imperfect clocks.** Proposition 2 shows the rule survives clock error ε at a cost of at most 2ε. A matching lower bound is open.
 4. **Byzantine nodes.** Faulty or dishonest nodes are excluded from the model and handled in the currency by validity proofs and finality certificates. A combined model, where some nodes lie about their data or their seals, is future work.

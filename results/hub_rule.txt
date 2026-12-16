@@ -1,0 +1,2 @@
+max delay b->a = 2: 262144 executions, 262144 exact and timely; staleness (steps: executions) {2: 131072, 3: 131072}; schedule-aware staleness is always 3
+max delay b->a = 3: 2985984 executions, 2985984 exact and timely; staleness (steps: executions) {2: 663552, 3: 1327104, 4: 995328}; schedule-aware staleness is always 4
