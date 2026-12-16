@@ -1,0 +1,33 @@
+Data: Earth, Moon and Mars, epochs 0-259 (five halving periods), simulator v0.2 seed 7.
+Mars admitted at epoch 57: member from 57, its burns count from 59, mature from 109.
+
+World circuit 2^14, period circuit 2^15, built in 7.1 s.
+History circuit: fixed point after 1 rounds (degree 2^14).
+History circuit built in 14.8 s.
+
+Period 0 (epochs 0-51), R = 150000.00 PXA/epoch: 3 world proofs 13.3 s, period proof 9.5 s (152 KB), history proof 10.5 s (144 KB)
+   issued this period   1959392.93 PXA (simulator   1959392.93); cumulative proven   1959392.93 PXA = simulator: true
+Period 1 (epochs 52-103), R =  75000.00 PXA/epoch: 3 world proofs 13.6 s, period proof 9.5 s (152 KB), history proof 4.6 s (144 KB)
+   issued this period   1169192.92 PXA (simulator   1169192.92); cumulative proven   3128585.84 PXA = simulator: true
+Period 2 (epochs 104-155), R =  37500.00 PXA/epoch: 3 world proofs 14.2 s, period proof 10.2 s (152 KB), history proof 4.3 s (144 KB)
+   issued this period    868825.05 PXA (simulator    868825.05); cumulative proven   3997410.89 PXA = simulator: true
+Period 3 (epochs 156-207), R =  18750.00 PXA/epoch: 3 world proofs 13.7 s, period proof 9.7 s (152 KB), history proof 4.2 s (144 KB)
+   issued this period    659608.83 PXA (simulator    659608.83); cumulative proven   4657019.73 PXA = simulator: true
+Period 4 (epochs 208-259), R =   9375.00 PXA/epoch: 3 world proofs 13.8 s, period proof 9.5 s (152 KB), history proof 4.3 s (144 KB)
+   issued this period    486661.25 PXA (simulator    486661.25); cumulative proven   5143680.98 PXA = simulator: true
+
+FINAL: one history proof for 260 epochs (about 21 years): 144 KB, verified in 6.0 ms.
+   public results: last period k = 4, R = 937500000000, Mars admission epoch = 57, cumulative issuance = 514368097736489 keplers
+   the hash chain in the proof equals one recomputed from the five published period results: true
+   total proving time: worlds 68 s, periods 48 s, history 28 s
+
+CHEATS
+  1. Mars issues one kepler more than the rule, period 2: no proof could be made (Partition containing Wire(Wire { row: 180, column: 25 }) was set twice with different values: 0 != 1)
+  2a. Mars takes a floor while still immature (period 1), its own proof alone: ACCEPTED
+  2b. The same proof in the period proof: no proof could be made (Partition containing Wire(Wire { row: 12860, column: 27 }) was set twice with different values: 500000000000 != 0)
+  3. Mars counts 50 PXA of pre-admission burns in 2 epochs, all totals adjusted: no proof could be made (Partition containing Wire(Wire { row: 12860, column: 31 }) was set twice with different values: 0 != 5000000000)
+  4. Period 3 proven with the reward of period 2 (all worlds agree): no proof could be made (Partition containing VirtualTarget { index: 39068 } was set twice with different values: 250000000000 != 125000000000)
+  5. History: period 3 appended right after period 1 (period 2 skipped): no proof could be made (Partition containing Wire(Wire { row: 0, column: 43 }) was set twice with different values: 1875000000000 != 3750000000000)
+  6. History: period 2 appended with a different Mars admission epoch: no proof could be made (Partition containing VirtualTarget { index: 37898 } was set twice with different values: 58 != 57)
+  7. History: period 2 appended to a forged previous proof: no proof could be made (Partition containing Wire(Wire { row: 6994, column: 50 }) was set twice with different values: 0 != 1)
+  8. Final history proof with cumulative issuance edited by one kepler: rejected by the verifier
