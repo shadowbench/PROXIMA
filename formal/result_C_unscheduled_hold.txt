@@ -1,0 +1,278 @@
+TLC2 Version 2026.12.16.022133 (rev: 7c00e6c)
+Semantic processing of module Naturals
+Semantic processing of module Integers
+Semantic processing of module Sequences
+Semantic processing of module FiniteSets
+Semantic processing of module Budget
+Semantic processing of module TLC
+Semantic processing of module TLCExt
+Semantic processing of module _TLCTrace
+Semantic processing of module MC_C_unscheduled_hold
+Linting of module Budget
+Linting of module TLCExt
+Linting of module _TLCTrace
+Linting of module MC_C_unscheduled_hold
+Starting... (2026-12-16 12:37:00)
+Computing initial states...
+Finished computing initial states: 1 distinct state generated at 2026-12-16 12:37:00.
+Error: Invariant NeverHold is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ burns = [ Earth |-> (0 :> 0 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0),
+  Mars |-> (0 :> 0 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0) ]
+/\ held = [ Earth |->
+      ( 0 :> FALSE @@
+        1 :> FALSE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ),
+  Mars |->
+      ( 0 :> FALSE @@
+        1 :> FALSE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ) ]
+/\ known = [ Earth |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ],
+  Mars |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ] ]
+/\ paid = [ Earth |-> (0 :> 99 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99),
+  Mars |-> (0 :> 99 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99) ]
+/\ clock = 0
+
+State 2: <Decide("Earth") line 86, col 3 to line 94, col 38 of module Budget>
+/\ burns = [ Earth |-> (0 :> 0 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0),
+  Mars |-> (0 :> 0 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0) ]
+/\ held = [ Earth |->
+      ( 0 :> FALSE @@
+        1 :> FALSE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ),
+  Mars |->
+      ( 0 :> FALSE @@
+        1 :> FALSE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ) ]
+/\ known = [ Earth |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ],
+  Mars |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ] ]
+/\ paid = [ Earth |-> (0 :> 0 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99),
+  Mars |-> (0 :> 99 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99) ]
+/\ clock = 0
+
+State 3: <Decide("Mars") line 86, col 3 to line 94, col 38 of module Budget>
+/\ burns = [ Earth |-> (0 :> 0 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0),
+  Mars |-> (0 :> 0 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0) ]
+/\ held = [ Earth |->
+      ( 0 :> FALSE @@
+        1 :> FALSE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ),
+  Mars |->
+      ( 0 :> FALSE @@
+        1 :> FALSE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ) ]
+/\ known = [ Earth |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ],
+  Mars |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ] ]
+/\ paid = [ Earth |-> (0 :> 0 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99),
+  Mars |-> (0 :> 0 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99) ]
+/\ clock = 0
+
+State 4: <Tick line 105, col 3 to line 110, col 36 of module Budget>
+/\ burns = [ Earth |-> (0 :> 0 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0),
+  Mars |-> (0 :> 1 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0) ]
+/\ held = [ Earth |->
+      ( 0 :> FALSE @@
+        1 :> FALSE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ),
+  Mars |->
+      ( 0 :> FALSE @@
+        1 :> FALSE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ) ]
+/\ known = [ Earth |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ],
+  Mars |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ] ]
+/\ paid = [ Earth |-> (0 :> 0 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99),
+  Mars |-> (0 :> 0 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99) ]
+/\ clock = 1
+
+State 5: <Decide("Earth") line 86, col 3 to line 94, col 38 of module Budget>
+/\ burns = [ Earth |-> (0 :> 0 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0),
+  Mars |-> (0 :> 1 @@ 1 :> 0 @@ 2 :> 0 @@ 3 :> 0 @@ 4 :> 0 @@ 5 :> 0) ]
+/\ held = [ Earth |->
+      ( 0 :> FALSE @@
+        1 :> TRUE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ),
+  Mars |->
+      ( 0 :> FALSE @@
+        1 :> FALSE @@
+        2 :> FALSE @@
+        3 :> FALSE @@
+        4 :> FALSE @@
+        5 :> FALSE ) ]
+/\ known = [ Earth |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ],
+  Mars |->
+      [ Earth |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ),
+        Mars |->
+            ( 0 :> FALSE @@
+              1 :> FALSE @@
+              2 :> FALSE @@
+              3 :> FALSE @@
+              4 :> FALSE @@
+              5 :> FALSE ) ] ]
+/\ paid = [ Earth |-> (0 :> 0 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99),
+  Mars |-> (0 :> 0 @@ 1 :> 99 @@ 2 :> 99 @@ 3 :> 99 @@ 4 :> 99 @@ 5 :> 99) ]
+/\ clock = 1
+
+19 states generated, 14 distinct states found, 6 states left on queue.
+The depth of the complete state graph search is 5.
+Finished in 00s at (2026-12-16 12:37:00)
+Trace exploration spec path: ./MC_C_unscheduled_hold_TTrace_1797421019.tla

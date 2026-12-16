@@ -9,6 +9,7 @@ The central idea: separate what needs global coordination from what can run alon
 - **Whitepaper:** [PDF](whitepaper/money-without-a-shared-present.pdf) or [Markdown](whitepaper/money-without-a-shared-present.md) (working draft 0.4)
 - **Simulator:** [simulator/](simulator/) (v0.1, Python)
 - **Results:** [results/](results/) (the exact output of every experiment)
+- **Formal model:** [formal/](formal/) (TLA+ specification of the budget rules, checked with TLC)
 
 ## Simulator v0.1: what it shows
 
