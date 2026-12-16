@@ -1,6 +1,6 @@
 # Money Without a Shared Present
 
-*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.5*
+*Proxima (PXA): a monetary system for a multiplanetary civilization. Working draft 0.6*
 
 December 2026
 
@@ -170,11 +170,15 @@ The trade-off is real: on Earth, security rests on money rather than on people a
 
 A new world receives its share of the reserve only after its validators prove, with physics, that they are close to hardware already known to be on that world, and after a challenge period in which anyone can present evidence of fraud.
 
-**What physics can and cannot prove.** A slow answer proves nothing, because anyone can wait before replying. A fast answer proves a great deal: no signal travels faster than light, so a reply that returns within a given time must come from within a known distance. Physics cannot prove that something is far away, but it can prove that something is near.
+**What physics can and cannot prove.** A slow answer proves nothing, because anyone can wait before replying. A fast answer proves a great deal: no signal travels faster than light, so a reply that returns within a given time must come from within a known distance. Timing alone cannot prove that something is far away, but it can prove that something is near. Both facts are established in the literature on distance bounding, which began with Brands and Chaum in 1993; Zheng, Safavi-Naini and Ahmadi proved in 2014 that a lower bound on distance cannot be secured without physical assumptions.
 
-**The Proof of Lightcone.** In physics, the light cone of an event is the region of space and time that its signals can reach. A validator proves it is inside an anchor's light cone by answering the anchor's random challenges within a tight window: a round trip under 1 millisecond places the validator within about 150 kilometres of the anchor. The same test is used for the presence requirement in section 8.
+**The Proof of Lightcone.** In physics, the light cone of an event is the region of space and time that its signals can reach. A validator proves it is inside an anchor's light cone by answering the anchor's random challenges within a tight window: a round trip under 1 millisecond places the validator within about 150 kilometres of the anchor. The same test is used for the presence requirement in section 8. The Proof of Lightcone is a distance-bounding protocol in which the verifier is a trusted device at the place to be proven. That is why it escapes the impossibility result of Chandran, Goyal, Moriarty and Ostrovsky, who showed that verifiers placed elsewhere cannot verify a position against provers who collude.
 
 **Anchors.** Anchors are small sealed devices whose keys are generated and locked inside a secure chip before launch, and which travel to the new world on publicly observed launches. Anchors do not vote and hold no funds; they only answer challenges. Several anchors from different manufacturers, carried on different missions, are used, and a new world must prove proximity to a majority of them.
+
+**Auditing anchors from Earth by geometry.** The weakest point of an anchor is its key: if the key were copied before launch, a device on Earth could answer in the anchor's name. Timing cannot expose this, because a nearby impostor can always add delay. Geometry can. Each anchor regularly broadcasts a signed radio beacon, and any group of radio observatories on Earth can measure where it comes from by interferometry, the technique space agencies use to navigate deep-space probes, which locates a transmitter in the sky to about a billionth of a radian: tens to hundreds of metres at the distance of Mars. With three or more stations the curvature of the arriving wavefront also gives the distance without any timing from the transmitter: for stations 10,000 km apart, a wave from Mars departs from a flat one by roughly 100 to 900 metres, against a measurement precision of the order of a centimetre. A copied key transmitting from Earth or from Earth orbit would arrive from the wrong direction with the wrong curvature.
+
+This audit raises the cost of forging an anchor; it does not make forgery impossible. An attacker who could place a separate transmitter in the beam of every observing station, each sending a suitably delayed copy, would pass, which is the collusion attack of the impossibility result in physical form. The defence is practical: many independent observatories, chosen unpredictably, in addition to the secure chips, the public launches and the challenge period.
 
 **Gradual release.** The new world's share of the reserve is released month by month, and only while its validators keep passing the Proof of Lightcone. A fraud would have to be sustained for years, not minutes.
 
@@ -327,7 +331,7 @@ The budget rule of section 5 is the second theorem at monthly granularity, and t
 
 Most questions raised in earlier drafts are now answered in the sections above. What remains open is listed here.
 
-1. **Proof of world.** Largely addressed in section 9. Still open: how many anchors a world needs, and how to detect an anchor whose key was extracted before launch.
+1. **Proof of world.** Largely addressed in section 9. A copied anchor key can be exposed by interferometric audits from Earth. Still open: how many anchors a world needs, how many independent observatories an audit needs, and the fact that any proof of presence shows where a key is, not who controls it.
 2. **Small-world security.** Largely addressed in section 8. Still open: the size of the minimum bond, and how presence challenges work when the colony has very few nodes.
 3. **Consensus per world.** Addressed in section 8: every world finalizes by vote with an established Byzantine fault-tolerant protocol of the Tendermint or HotStuff family; colonies filter validators by person, presence and bond, Earth by bonded seats of equal weight. Still open: the bond per seat and the maximum number of seats.
 4. **Issuance shares.** Addressed in section 5: halving every 52 epochs for every world, a tail of one sixteenth of the initial reward, and half a coin of issuance per burned coin. Still open: the size of the initial reward and of the reserve.
@@ -346,3 +350,6 @@ Most questions raised in earlier drafts are now answered in the sections above. 
 - [EIP-1559: Fee market change for ETH 1.0 chain](https://eips.ethereum.org/EIPS/eip-1559), Ethereum Improvement Proposals.
 - [Tail emission](https://getmonero.org/resources/moneropedia/tail-emission.html), Moneropedia, the Monero Project.
 - [Proxima simulator v0.1: code and data](https://github.com/shadowbench/PROXIMA), the Proxima authors.
+- [Position Based Cryptography](https://eprint.iacr.org/2009/364), Nishanth Chandran, Vipul Goyal, Ryan Moriarty and Rafail Ostrovsky, CRYPTO 2009.
+- [Distance Lower Bounding](https://eprint.iacr.org/2014/888), Xifan Zheng, Reihaneh Safavi-Naini and Hadi Ahmadi (2014).
+- [Delta-Differential One-way Ranging](https://deepspace.jpl.nasa.gov/dsndocs/810-005/210/210E.pdf), NASA Deep Space Network, module 210 (2023).
