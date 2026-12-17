@@ -10,7 +10,7 @@ CFG, CTL = f"{OUT}/config.json", f"{OUT}/control.json"
 subprocess.run([BIN, "init", CFG], check=True)
 cfg = json.load(open(CFG))
 EP = cfg["epoch_ms"] / 1000
-control = {"blocked": [], "attacks": [], "load_paused": []}
+control = {"blocked": [], "attacks": [], "load_paused": [], "bond_run": False}
 def write_control():
     json.dump(control, open(CTL + ".tmp", "w")); os.replace(CTL + ".tmp", CTL)
 write_control()
@@ -38,6 +38,8 @@ at_epoch(12); control["blocked"] = [[2, 0], [2, 1], [0, 2], [1, 2]]; write_contr
 at_epoch(16); control["blocked"] = []; write_control(); event(16, "Mars blackout ends")
 at_epoch(20); control["attacks"] = ["forge", "tamper"]; write_control(); event(20, "relay attacks: forged Mars report, tampered Mars report")
 at_epoch(22); control["attacks"] += ["replay"]; write_control(); event(22, "relay attack: replays every report that carried transfers")
+at_epoch(23); control["bond_run"] = True; write_control(); event(23, "bank run on Bond: a fifth of users rush to exit 80% of their B, on every world")
+at_epoch(25); control["bond_run"] = False; write_control(); event(25, "bank run ends")
 at_epoch(26); procs[(0, 2)].kill(); procs[(0, 3)].kill(); event(26, "Earth validators 2 and 3 crash: Earth has no quorum and halts")
 at_epoch(32); start(0, 2, "-restarted"); start(0, 3, "-restarted"); event(32, "Earth validators 2 and 3 restart from nothing and resync")
 at_epoch(38); control["load_paused"] = [0, 1, 2]; write_control(); event(38, "load stops")
@@ -121,5 +123,31 @@ lhs = sum(s["balances_total"] for s in S) + in_flight
 rhs = genesis + sum(s["issued_total"] for s in S) - sum(s["fees_total"] for s in S)
 R["supply_audit"] = {"balances_plus_in_flight": lhs, "genesis_plus_issued_minus_fees": rhs, "equal": lhs == rhs}
 R["relay_events"] = open(f"{OUT}/relay_events.log").read().strip().splitlines() if os.path.exists(f"{OUT}/relay_events.log") else []
+# ------------------------------------------------------------------ Bond on each world --
+bond = {}
+for w in range(3):
+    b = S[w]["bond"]; C = b["closes"]
+    I = lambda k: sum(int(c[k]) for c in C)
+    supB = int(b["genesis_B"]) - I("exit_filled_B") - I("reserve_burned") + I("b_minted")
+    supS = int(b["genesis_S"]) + I("s_minted") - I("entry_burned_S") - I("s_dust_burned") - I("auction_dust_S") - I("buyback_S")
+    # every live validator that reached the same height holds the same Bond state
+    hashes = collections.defaultdict(set)
+    for i in range(4):
+        p = f"{dirs[(w, i)][-1]}/state.json"
+        if os.path.exists(p):
+            s2 = json.load(open(p)); hashes[s2["height"]].add(s2["bond"]["state_hash"])
+    num, den = map(int, b["last_price"].split("/"))
+    bond[NAMES[w]] = {
+        "epochs_closed": len(C), "anchored": sum(c["anchored"] for c in C),
+        "safe_mode": sum(not c["anchored"] for c in C),
+        "auctions_cleared": sum(c["traded"] for c in C), "episodes_settled": sum(c["settled"] for c in C),
+        "exits_filled_B": I("exit_filled_B") / 1e6, "S_minted": I("s_minted") / 1e6,
+        "refunded_B": I("refunded") / 1e6, "S_bought_back": I("buyback_S") / 1e6,
+        "exit_queue_at_end_B": int(b["exit_queue"]) / 1e6, "last_S_price": round(num / den, 4),
+        "supply_audit_B": supB == int(b["supply_B"]), "supply_audit_S": supS == int(b["supply_S"]),
+        "validators_with_different_bond_state_at_same_height": sum(1 for v in hashes.values() if len(v) > 1),
+        "S_supply_growth": round(int(b["supply_S"]) / int(b["genesis_S"]), 4),
+    }
+R["bond"] = bond
 json.dump(R, open(f"{OUT}/results.json", "w"), indent=1)
 print(json.dumps({k: v for k, v in R.items() if k != "config"}, indent=1))

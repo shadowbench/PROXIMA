@@ -83,6 +83,36 @@ pub enum TxBody {
     Transfer { to: Key, amount: u64 },
     BurnOut { dest: u8, to: Key, amount: u64 },
     Report(ReportPacket),
+    Bond(BondOp),
+}
+
+/// Operations on Bond, the stable money that runs on each world (amounts in micro-units).
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+pub enum BondOp {
+    Transfer { to: Key, amount: u64 },
+    Exit { amount: u64 },
+    CancelExit,
+    Entry { amount: u64 },
+    CancelEntry,
+    BuyS { q: u64, num: u64, den: u64 },
+    SellS { s: u64, num: u64, den: u64 },
+    /// A market reading for the anchor: B's time-weighted price against one dollar issuer's
+    /// token on one chain. In production it carries a light-client or storage proof of that
+    /// market's state; on this testnet the proof is a signature by the market's own key.
+    Reading { chain: String, issuer: String, num: u64, den: u64 },
+}
+
+pub const BOND_CHAINS: [&str; 5] = ["ethereum", "solana", "base", "arbitrum", "tron"];
+pub const BOND_ISSUERS: [&str; 3] = ["USDC", "USDT", "PYUSD"];
+
+/// The key that signs one market's readings (testnet stand-in for a market-state proof).
+pub fn market_key(chain: &str, issuer: &str) -> SigningKey {
+    key_from_seed(&format!("proxima-testnet-market|{chain}|{issuer}"))
+}
+
+/// The testnet's market maker for S, quoting both sides every epoch.
+pub fn market_maker(world: usize) -> SigningKey {
+    key_from_seed(&format!("proxima-testnet-bond-mm|{world}"))
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

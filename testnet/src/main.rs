@@ -59,6 +59,65 @@ fn init(path: &str) {
 struct LoadCtl {
     #[serde(default)]
     load_paused: Vec<u8>,
+    #[serde(default)]
+    bond_run: bool, // a bank run on Bond: users rush to exit
+}
+
+const BU: u64 = 1_000_000; // one Bond unit in micro-units
+
+/// Bond activity for one world: users pay, trade S and sometimes exit; the market maker
+/// quotes S around 10 B; every market posts its reading of B against its dollar token.
+fn bond_load(cfg: &Config, w: usize, tick: u64, run: bool, rng: &mut impl Rng) -> Vec<Tx> {
+    let mut out = vec![];
+    let user = |i: usize| user_key(w, i);
+    for _ in 0..4 {
+        let i = rng.gen_range(0..cfg.genesis_users);
+        let r: f64 = rng.gen();
+        let op = if r < 0.6 {
+            let j = rng.gen_range(0..cfg.genesis_users);
+            BondOp::Transfer { to: user(j).verifying_key().to_bytes(), amount: rng.gen_range(1..50) * BU }
+        } else if r < 0.7 {
+            BondOp::Exit { amount: rng.gen_range(1..100) * BU }
+        } else if r < 0.75 {
+            BondOp::Entry { amount: rng.gen_range(1..5) * BU }
+        } else if r < 0.875 {
+            BondOp::BuyS { q: rng.gen_range(1..5) * BU, num: rng.gen_range(95..=101), den: 10 }
+        } else {
+            BondOp::SellS { s: rng.gen_range(1..5) * BU, num: rng.gen_range(99..=105), den: 10 }
+        };
+        out.push(Tx::signed(&user(i), TxBody::Bond(op), rng.gen()));
+    }
+    if run {
+        // a bank run: a fifth of users try to leave with 80% of their B, all at once
+        for _ in 0..5 {
+            let i = rng.gen_range(0..cfg.genesis_users / 5);
+            out.push(Tx::signed(&user(i), TxBody::Bond(BondOp::Exit { amount: 8_000 * BU }), rng.gen()));
+        }
+    }
+    if tick % 10 == 0 {
+        let mm = market_maker(w);
+        for (q, num, kind) in [(20_000, 99, 0), (20_000, 101, 1), (10, 100, 0), (10, 100, 1)] {
+            let op = if kind == 0 {
+                BondOp::BuyS { q: q * BU, num, den: 10 }
+            } else {
+                BondOp::SellS { s: q * BU, num, den: 10 }
+            };
+            out.push(Tx::signed(&mm, TxBody::Bond(op), rng.gen()));
+        }
+        for c in BOND_CHAINS {
+            for i in BOND_ISSUERS {
+                // honest markets read B at 1.000 +- 0.3%; one market is compromised and lies
+                let num = if c == "tron" && i == "USDT" { 500 } else { rng.gen_range(997..=1003) };
+                let op = BondOp::Reading { chain: c.into(), issuer: i.into(), num, den: 1000 };
+                out.push(Tx::signed(&market_key(c, i), TxBody::Bond(op), rng.gen()));
+            }
+        }
+        // an impostor posts readings for a market it does not control: the proof fails
+        let evil = key_from_seed("proxima-testnet-impostor");
+        let op = BondOp::Reading { chain: "ethereum".into(), issuer: "USDC".into(), num: 1, den: 100 };
+        out.push(Tx::signed(&evil, TxBody::Bond(op), rng.gen()));
+    }
+    out
 }
 
 fn load(cfg_path: &str, control: &str, rate: u64) {
@@ -68,7 +127,9 @@ fn load(cfg_path: &str, control: &str, rate: u64) {
     let keys: Vec<Vec<_>> = (0..nw).map(|w| (0..cfg.genesis_users).map(|i| user_key(w, i)).collect()).collect();
     let mut rng = rand::thread_rng();
     let mut k = 0usize;
+    let mut tick = 0u64;
     loop {
+        tick += 1;
         let ctl: LoadCtl = std::fs::read_to_string(control).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
         for w in 0..nw {
             if ctl.load_paused.contains(&(w as u8)) {
@@ -89,6 +150,10 @@ fn load(cfg_path: &str, control: &str, rate: u64) {
                     TxBody::Transfer { to, amount }
                 };
                 let tx = Tx::signed(from, body, rng.gen());
+                k += 1;
+                let _ = senders[w][k % senders[w].len()].send(Msg::Tx { tx, gossip: true });
+            }
+            for tx in bond_load(&cfg, w, tick, ctl.bond_run, &mut rng) {
                 k += 1;
                 let _ = senders[w][k % senders[w].len()].send(Msg::Tx { tx, gossip: true });
             }

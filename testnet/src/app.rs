@@ -4,6 +4,8 @@
 //! same state hash.
 
 use crate::types::*;
+use num_bigint::BigInt;
+use proxima_testnet::bond::{self, anchor::Reading, CloseRecord, Rat};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -43,6 +45,15 @@ pub struct App {
     pub rejected_reports: u64,
     pub duplicate_reports: u64,
     pub conflicting_reports: u64,
+    pub bond: bond::State,
+    pub bond_readings: Vec<Reading>,
+    pub bond_closes: Vec<CloseRecord>,
+    pub bond_genesis: (i128, i128),
+}
+
+pub const BOND_UNIT: i128 = 1_000_000;
+pub fn bond_acct(k: &Key) -> String {
+    hex::encode(k)
 }
 
 impl App {
@@ -72,7 +83,72 @@ impl App {
             rejected_reports: 0,
             duplicate_reports: 0,
             conflicting_reports: 0,
+            bond: Self::bond_genesis(cfg, world),
+            bond_readings: vec![],
+            bond_closes: vec![],
+            bond_genesis: (0, 0),
         }
+        .with_bond_supplies()
+    }
+
+    /// Bond at genesis: every user holds 10,000 B and 100 S; the market maker holds
+    /// 10,000,000 B and 1,000,000 S. S opens at 10 B.
+    fn bond_genesis(cfg: &Config, world: u8) -> bond::State {
+        let mut b = BTreeMap::new();
+        let mut s = BTreeMap::new();
+        for i in 0..cfg.genesis_users {
+            let k = bond_acct(&user_key(world as usize, i).verifying_key().to_bytes());
+            b.insert(k.clone(), 10_000 * BOND_UNIT);
+            s.insert(k, 100 * BOND_UNIT);
+        }
+        let mm = bond_acct(&market_maker(world as usize).verifying_key().to_bytes());
+        b.insert(mm.clone(), 10_000_000 * BOND_UNIT);
+        s.insert(mm, 1_000_000 * BOND_UNIT);
+        bond::State::genesis(bond::Params::default(), b, s, Some(Rat::from_integer(BigInt::from(10))))
+    }
+
+    fn with_bond_supplies(mut self) -> Self {
+        self.bond_genesis = (self.bond.supply_b(), self.bond.supply_s());
+        self
+    }
+
+    /// Closes one Bond epoch with the readings collected during it.
+    fn bond_close(&mut self, readings: Vec<Reading>) {
+        let rec = self.bond.close_epoch_anchored(&readings);
+        self.bond_closes.push(rec);
+    }
+
+    fn apply_bond(&mut self, from: &Key, op: &BondOp) {
+        let me = bond_acct(from);
+        let r = |n: u64, d: u64| Rat::new(BigInt::from(n), BigInt::from(d.max(1)));
+        let _ = match op {
+            BondOp::Transfer { to, amount } => self.bond.transfer(&me, &bond_acct(to), *amount as i128),
+            BondOp::Exit { amount } => self.bond.request_exit(&me, *amount as i128),
+            BondOp::CancelExit => {
+                self.bond.cancel_exit(&me);
+                Ok(())
+            }
+            BondOp::Entry { amount } => self.bond.request_entry(&me, *amount as i128),
+            BondOp::CancelEntry => {
+                self.bond.cancel_entry(&me);
+                Ok(())
+            }
+            BondOp::BuyS { q, num, den } => self.bond.order_buy_s(&me, *q as i128, r(*num, *den)),
+            BondOp::SellS { s, num, den } => self.bond.order_sell_s(&me, *s as i128, r(*num, *den)),
+            BondOp::Reading { chain, issuer, num, den } => {
+                // the "proof": signed by that market's own key, for a known chain and issuer
+                let known = BOND_CHAINS.contains(&chain.as_str()) && BOND_ISSUERS.contains(&issuer.as_str());
+                let proof_ok = known && *from == market_key(chain, issuer).verifying_key().to_bytes();
+                self.bond_readings.push(Reading {
+                    chain: chain.clone(),
+                    issuer: issuer.clone(),
+                    num: *num as i128,
+                    den: (*den).max(1) as i128,
+                    proof_ok,
+                });
+                Ok(())
+            }
+        };
     }
 
     pub fn state_hash(&self) -> Hash {
@@ -106,6 +182,13 @@ impl App {
                 closed.push(rep);
             }
             self.burned_cur = 0;
+            // Bond closes with Proxima's epochs; epochs the chain was silent through close
+            // with no readings, which is safe mode: nothing is minted.
+            let readings = std::mem::take(&mut self.bond_readings);
+            self.bond_close(readings);
+            for _ in self.epoch + 1..e_now {
+                self.bond_close(vec![]);
+            }
             for e in self.epoch + 1..=e_now {
                 self.open_epoch(cfg, e);
             }
@@ -162,6 +245,7 @@ impl App {
                 self.outgoing_all.insert(id, *amount);
                 self.outgoing_cur.push(Outgoing { id, dest: *dest, to: *to, amount: *amount });
             }
+            TxBody::Bond(op) => self.apply_bond(&tx.from, op),
             TxBody::Report(p) => {
                 if !self.light_client_ok(cfg, p) {
                     self.rejected_reports += 1;

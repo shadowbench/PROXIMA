@@ -46,3 +46,28 @@ End-of-run checks:
 - **Crash faults only.** Validators crash but do not equivocate, and Byzantine validators are not yet simulated. The relay is the only active attacker.
 - **Not the real solar system.** Light delays are not to scale. Every process runs on one machine, sharing one clock.
 - **Not yet linked to the ZK proofs.** The next step is a world's ZK proof that takes, as its inputs, the reports its light client verified. That would tie the proven burns to signed blocks.
+
+
+## Bond on the testnet
+
+Each world also runs Bond, the stable money of "Bond: A Peer-to-Peer Stable Money System":
+`src/bond/` is an exact Rust port of the Python reference (v0.7). A differential test
+(`ballast/tests/difftest.py` with `target/release/bond_replay`) replayed 100 random worlds of
+300 epochs through both: all 30,000 epoch closes were identical, to the micro-unit.
+
+On the network, Bond transactions ride in ordinary blocks and Bond closes an epoch with every
+Proxima epoch. The anchor reads one market per chain and dollar issuer (5 chains x 3 issuers);
+on the testnet a market's proof is a signature by that market's key, standing in for a
+light-client or storage proof. One market is compromised and reports half the price, and an
+impostor posts readings for a market it does not control.
+
+In the run (`run.py`, results in `results/testnet_bond_results.json`), alongside every
+Proxima fault and attack:
+
+- a bank run at epoch 23 (a fifth of users exit 80% of their B at once) filled about
+  81,000 B per world in one epoch within the 2% daily S cap; exit queues ended empty;
+- Earth's halt (epochs 26 to 32) closed in safe mode, and minting stayed off for two more
+  epochs until the auction traded again; epochs after the load stopped also closed in safe mode;
+- the compromised market and the impostor never moved the anchor;
+- B and S supplies matched their audit exactly on every world, and no two validators at the
+  same height held different Bond states.
