@@ -13,6 +13,10 @@ sha2 = "0.10"
 rand = "0.8"
 hex = "0.4"
 anyhow = "1"
+num-bigint = { version = "0.4", features = ["serde"] }
+num-rational = { version = "0.4", features = ["serde"] }
+num-traits = "0.2"
+num-integer = "0.1"
 
 [profile.release]
 opt-level = 3
