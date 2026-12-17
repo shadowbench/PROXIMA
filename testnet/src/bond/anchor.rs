@@ -4,7 +4,7 @@ use super::Rat;
 use num_bigint::BigInt;
 use num_traits::{Signed, Zero};
 use serde::{Deserialize, Serialize};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
 
 pub const QUORUM: usize = 3;
 
@@ -17,34 +17,39 @@ pub struct Reading {
     pub proof_ok: bool,
 }
 
+/// Lower median: an actual reading, never a midpoint (v0.8).
 fn median(xs: &mut Vec<Rat>) -> Rat {
     xs.sort();
-    let n = xs.len();
-    if n % 2 == 1 {
-        xs[n / 2].clone()
-    } else {
-        (xs[n / 2 - 1].clone() + xs[n / 2].clone()) / Rat::from_integer(BigInt::from(2))
-    }
+    xs[(xs.len() - 1) / 2].clone()
 }
 
 /// Median of issuer medians, with quorum and majority agreement. None = safe mode.
 pub fn anchor_price(readings: &[Reading]) -> Option<Rat> {
     let max_spread = Rat::new(BigInt::from(2), BigInt::from(100));
-    let mut per_issuer: BTreeMap<String, Vec<Rat>> = BTreeMap::new();
-    let mut seen: BTreeSet<(String, String)> = BTreeSet::new();
+    // v0.8: every reading of a (chain, issuer) counts (their median), not the first to arrive
+    let mut per_src: BTreeMap<(String, String), Vec<Rat>> = BTreeMap::new();
     for r in readings {
         if r.den == 0 {
             continue;
         }
         let p = Rat::new(BigInt::from(r.num), BigInt::from(r.den));
-        let key = (r.chain.clone(), r.issuer.clone());
-        if !r.proof_ok || !p.is_positive() || seen.contains(&key) {
+        if !r.proof_ok || !p.is_positive() {
             continue;
         }
-        seen.insert(key);
-        per_issuer.entry(r.issuer.clone()).or_default().push(p);
+        per_src.entry((r.chain.clone(), r.issuer.clone())).or_default().push(p);
     }
-    let mut votes: Vec<Rat> = per_issuer.into_values().map(|mut v| median(&mut v)).collect();
+    let mut per_issuer: BTreeMap<String, Vec<Rat>> = BTreeMap::new();
+    for ((_, issuer), mut ps) in per_src {
+        per_issuer.entry(issuer).or_default().push(median(&mut ps));
+    }
+    let mut votes: Vec<Rat> = vec![];
+    for (_, mut ps) in per_issuer {
+        let m = median(&mut ps);
+        let ok = ps.iter().filter(|x| ((*x).clone() - &m).abs() <= &max_spread * &m).count();
+        if 2 * ok > ps.len() {
+            votes.push(m);
+        }
+    }
     if votes.len() < QUORUM {
         return None;
     }

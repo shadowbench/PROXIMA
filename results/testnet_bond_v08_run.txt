@@ -1,0 +1,327 @@
+epoch  8: Moon validator 3 crashes (1 of 4)
+epoch 12: Mars blackout begins: no link to or from Mars
+epoch 16: Mars blackout ends
+epoch 20: relay attacks: forged Mars report, tampered Mars report
+epoch 22: relay attack: replays every report that carried transfers
+epoch 23: bank run on Bond: a fifth of users rush to exit 80% of their B, on every world
+epoch 25: bank run ends
+epoch 26: Earth validators 2 and 3 crash: Earth has no quorum and halts
+epoch 32: Earth validators 2 and 3 restart from nothing and resync
+epoch 38: load stops
+epoch 42: end
+{
+ "events": [
+  [
+   8,
+   "Moon validator 3 crashes (1 of 4)"
+  ],
+  [
+   12,
+   "Mars blackout begins: no link to or from Mars"
+  ],
+  [
+   16,
+   "Mars blackout ends"
+  ],
+  [
+   20,
+   "relay attacks: forged Mars report, tampered Mars report"
+  ],
+  [
+   22,
+   "relay attack: replays every report that carried transfers"
+  ],
+  [
+   23,
+   "bank run on Bond: a fifth of users rush to exit 80% of their B, on every world"
+  ],
+  [
+   25,
+   "bank run ends"
+  ],
+  [
+   26,
+   "Earth validators 2 and 3 crash: Earth has no quorum and halts"
+  ],
+  [
+   32,
+   "Earth validators 2 and 3 restart from nothing and resync"
+  ],
+  [
+   38,
+   "load stops"
+  ],
+  [
+   42,
+   "end"
+  ]
+ ],
+ "safety": {
+  "earth": {
+   "heights": 475,
+   "heights_with_two_hashes": 0
+  },
+  "moon": {
+   "heights": 402,
+   "heights_with_two_hashes": 0
+  },
+  "mars": {
+   "heights": 566,
+   "heights_with_two_hashes": 0
+  }
+ },
+ "liveness": {
+  "earth": {
+   "blocks": 475,
+   "txs": 13955,
+   "rounds_above_0": 1
+  },
+  "moon": {
+   "blocks": 402,
+   "txs": 12174,
+   "rounds_above_0": 72
+  },
+  "mars": {
+   "blocks": 566,
+   "txs": 15117,
+   "rounds_above_0": 0
+  }
+ },
+ "longest_gap": {
+  "earth": {
+   "longest_gap_s": 27.589,
+   "from_epoch": 26.0
+  },
+  "moon": {
+   "longest_gap_s": 1.062,
+   "from_epoch": 23.2
+  },
+  "mars": {
+   "longest_gap_s": 0.347,
+   "from_epoch": 22.1
+  }
+ },
+ "issuance_recomputed": {
+  "earth": {
+   "epochs_checked": 42,
+   "mismatches": 0,
+   "still_held_at_end": []
+  },
+  "moon": {
+   "epochs_checked": 42,
+   "mismatches": 0,
+   "still_held_at_end": []
+  },
+  "mars": {
+   "epochs_checked": 42,
+   "mismatches": 0,
+   "still_held_at_end": []
+  }
+ },
+ "held_then_settled_epochs_late": {
+  "earth": [
+   [
+    13,
+    2.1
+   ],
+   [
+    14,
+    1.1
+   ],
+   [
+    27,
+    4.9
+   ],
+   [
+    28,
+    3.9
+   ],
+   [
+    29,
+    3.1
+   ],
+   [
+    30,
+    2.1
+   ],
+   [
+    31,
+    1.2
+   ]
+  ],
+  "moon": [
+   [
+    13,
+    2.1
+   ],
+   [
+    14,
+    1.1
+   ],
+   [
+    28,
+    4.0
+   ],
+   [
+    29,
+    3.0
+   ],
+   [
+    30,
+    2.0
+   ],
+   [
+    31,
+    1.0
+   ]
+  ],
+  "mars": [
+   [
+    13,
+    2.1
+   ],
+   [
+    14,
+    1.1
+   ],
+   [
+    28,
+    4.0
+   ],
+   [
+    29,
+    3.0
+   ],
+   [
+    30,
+    2.0
+   ],
+   [
+    31,
+    1.0
+   ]
+  ]
+ },
+ "epochs_where_pool_share_binds_below_cap": 112,
+ "report_agreement": {
+  "reports": 123,
+  "with_different_values": 0
+ },
+ "reports_counted_zero_as_late": [
+  [
+   "earth",
+   26
+  ],
+  [
+   "earth",
+   27
+  ],
+  [
+   "earth",
+   28
+  ],
+  [
+   "earth",
+   29
+  ],
+  [
+   "earth",
+   30
+  ],
+  [
+   "earth",
+   31
+  ]
+ ],
+ "light_client": {
+  "earth": {
+   "rejected": 2,
+   "duplicates_ignored": 44,
+   "conflicts": 0
+  },
+  "moon": {
+   "rejected": 2,
+   "duplicates_ignored": 44,
+   "conflicts": 0
+  },
+  "mars": {
+   "rejected": 0,
+   "duplicates_ignored": 44,
+   "conflicts": 0
+  }
+ },
+ "transfers": {
+  "sent": 792,
+  "minted": 792,
+  "minted_twice": 0,
+  "minted_without_burn": 0,
+  "in_flight": 0
+ },
+ "supply_audit": {
+  "balances_plus_in_flight": 149390199999944,
+  "genesis_plus_issued_minus_fees": 149390199999944,
+  "equal": true
+ },
+ "relay_events": [
+  "forge: sent a Mars report signed by 4 unknown keys, burns x1000, to Earth and the Moon",
+  "tamper: sent a real Mars header with altered burns and an invented 1,000,000 PXA transfer",
+  "replay: resent 66 reports that carried transfers, as fresh transactions"
+ ],
+ "bond": {
+  "earth": {
+   "epochs_closed": 41,
+   "anchored": 34,
+   "safe_mode": 7,
+   "auctions_cleared": 34,
+   "episodes_settled": 0,
+   "exits_filled_B": 107077.0,
+   "S_minted": 10716.488189,
+   "refunded_B": 81.138,
+   "S_bought_back": 39.664367,
+   "exit_queue_at_end_B": 0.0,
+   "last_S_price": 10.0,
+   "supply_audit_B": true,
+   "supply_audit_S": true,
+   "validators_with_different_bond_state_at_same_height": 0,
+   "S_supply_growth": 1.0101
+  },
+  "moon": {
+   "epochs_closed": 41,
+   "anchored": 39,
+   "safe_mode": 2,
+   "auctions_cleared": 39,
+   "episodes_settled": 0,
+   "exits_filled_B": 101799.0,
+   "S_minted": 10182.084229,
+   "refunded_B": 69.928,
+   "S_bought_back": 39.6396,
+   "exit_queue_at_end_B": 0.0,
+   "last_S_price": 10.0,
+   "supply_audit_B": true,
+   "supply_audit_S": true,
+   "validators_with_different_bond_state_at_same_height": 0,
+   "S_supply_growth": 1.0097
+  },
+  "mars": {
+   "epochs_closed": 41,
+   "anchored": 39,
+   "safe_mode": 2,
+   "auctions_cleared": 39,
+   "episodes_settled": 0,
+   "exits_filled_B": 110077.0,
+   "S_minted": 11017.876753,
+   "refunded_B": 87.834,
+   "S_bought_back": 48.539011,
+   "exit_queue_at_end_B": 0.0,
+   "last_S_price": 10.0,
+   "supply_audit_B": true,
+   "supply_audit_S": true,
+   "validators_with_different_bond_state_at_same_height": 0,
+   "S_supply_growth": 1.0102
+  }
+ }
+}
+
+real	2m50.898s
+user	0m52.738s
+sys	0m7.033s

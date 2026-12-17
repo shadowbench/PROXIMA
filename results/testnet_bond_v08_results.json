@@ -1,0 +1,58 @@
+{
+  "epoch_ms": 4000,
+  "grace_ms": 1000,
+  "halving_epochs": 8,
+  "block_ms": 250,
+  "r0_total": 12000000000,
+  "tail_total": 750000000,
+  "fee": 50000000,
+  "genesis_users": 50,
+  "genesis_balance": 1000000000000,
+  "worlds": [
+    {
+      "name": "earth",
+      "validators": [
+        "fcbde2f06ac0cd83c768128d081beba1654df30e6f2f7669a1c884ed3fe1f5cf",
+        "bb32ebe7c9ab1d7c8b311b46181e96a3bd5088b8d483408845ee7645ba3c1e01",
+        "15e2b59eee3cf55c79551b2b6c87de26fa4bdfdb6373efc40e29f754c054f3a8",
+        "e3b28ea28f8d011728db1e710f4dbac1f9744309e094a70d9460903747176524"
+      ],
+      "addrs": [
+        "127.0.0.1:27000",
+        "127.0.0.1:27001",
+        "127.0.0.1:27002",
+        "127.0.0.1:27003"
+      ]
+    },
+    {
+      "name": "moon",
+      "validators": [
+        "43663200e287fc0f6fa701a5ba6167292a9c88d525de631eda6ff642a1258b00",
+        "14540327cb223cdccd4130d867a47b4815020b03cb809e0f1acfb39c62dc39fc",
+        "3625a71bedc92f773e7615b403ac6b0cfc7e9b6bdf184f8ceb9354c33101ad9f",
+        "ffdcaa1cb6f5919186f3c213c02501c81d6e421ccc04b56fd79e55ea1cf2e2a5"
+      ],
+      "addrs": [
+        "127.0.0.1:27010",
+        "127.0.0.1:27011",
+        "127.0.0.1:27012",
+        "127.0.0.1:27013"
+      ]
+    },
+    {
+      "name": "mars",
+      "validators": [
+        "1b10d5ff67a92fd781718d9e7a3ff5ca8601edc50e00c9fb9dd36ba06171147a",
+        "3cec5b4ee7eb13599723ea85c03c7cf1a3bb6edfa5b64db796cea37cede14349",
+        "83285fbc553982d5833c03a3b0390289c9d7a1915b64e1fb512b6497e1f3c945",
+        "ece53d8e9c9df38e93a20a1842569368b98aa360a94d03745e0c13b50ffac2ec"
+      ],
+      "addrs": [
+        "127.0.0.1:27020",
+        "127.0.0.1:27021",
+        "127.0.0.1:27022",
+        "127.0.0.1:27023"
+      ]
+    }
+  ]
+}

@@ -10,8 +10,21 @@ use std::collections::BTreeMap;
 pub fn clear(
     buys: &[(String, i128, Rat)],
     sells: &[(String, i128, Rat)],
-    last_price: &Rat,
+    last_price: &Rat, // v0.8: the tie-break anchor is the protocol's reference price
 ) -> (Option<Rat>, BTreeMap<String, (i128, i128)>) {
+    // v0.8: demand and supply at each candidate from sorted cumulative sums (O(n log n))
+    let mut bl: Vec<(Rat, i128)> = buys.iter().map(|b| (b.2.clone(), b.1)).collect();
+    bl.sort();
+    let mut sl: Vec<(Rat, i128)> = sells.iter().map(|s| (s.2.clone(), s.1)).collect();
+    sl.sort();
+    let mut b_suf = vec![0i128; bl.len() + 1];
+    for i in (0..bl.len()).rev() {
+        b_suf[i] = b_suf[i + 1] + bl[i].1;
+    }
+    let mut s_pre = vec![0i128; sl.len() + 1];
+    for i in 0..sl.len() {
+        s_pre[i + 1] = s_pre[i] + sl[i].1;
+    }
     let mut cands: Vec<Rat> = buys.iter().map(|b| b.2.clone()).chain(sells.iter().map(|s| s.2.clone())).collect();
     cands.sort();
     cands.dedup();
@@ -21,8 +34,8 @@ pub fn clear(
         if !pi.is_positive() {
             continue;
         }
-        let dem: i128 = buys.iter().filter(|b| b.2 >= pi).map(|b| b.1).sum();
-        let sup: i128 = sells.iter().filter(|s| s.2 <= pi).map(|s| s.1).sum();
+        let dem: i128 = b_suf[bl.partition_point(|x| x.0 < pi)];
+        let sup: i128 = s_pre[sl.partition_point(|x| x.0 <= pi)];
         let vol = dem.min(sup);
         if vol <= 0 {
             continue;

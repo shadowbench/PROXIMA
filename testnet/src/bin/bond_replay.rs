@@ -36,7 +36,7 @@ fn digest(st: &State, rec: &proxima_testnet::bond::CloseRecord) -> Value {
         "B": m(&st.b), "S": m(&st.s), "exit_q": m(&st.exit_q), "entry_q": m(&st.entry_q),
         "ep_filled": m(&st.ep_filled), "ep_pool": st.ep_pool.to_string(), "ep_start": st.ep_start.to_string(),
         "reserve": st.reserve.to_string(), "vest": vest,
-        "last_price": rs(&st.last_price), "prices": st.prices.iter().map(rs).collect::<Vec<_>>(),
+        "last_price": rs(&st.last_price), "ref": rs(&st.refp), "prices": st.prices.iter().map(rs).collect::<Vec<_>>(),
         "since_trade": st.epochs_since_trade.to_string(),
         "anchored": rec.anchored, "s_minted": rec.s_minted.to_string(), "b_minted": rec.b_minted.to_string(),
         "refunded": rec.refunded.to_string(), "buyback_S": rec.buyback_s.to_string(),

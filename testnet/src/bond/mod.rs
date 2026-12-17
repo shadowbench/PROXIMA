@@ -40,6 +40,8 @@ pub struct Params {
     pub stale_epochs: i128,
     pub vest_days: i128,
     pub price_window: usize,
+    pub ref_step_ppm: i128,
+    pub min_order: i128,
 }
 
 impl Default for Params {
@@ -56,6 +58,8 @@ impl Default for Params {
             stale_epochs: 5,
             vest_days: 30,
             price_window: 5,
+            ref_step_ppm: 50_000,
+            min_order: 1_000,
         }
     }
 }
@@ -114,6 +118,7 @@ pub struct State {
     pub sells: Vec<(String, i128, Rat)>,      // who, S escrowed, min B per S
     pub last_price: Rat,
     pub prices: Vec<Rat>,
+    pub refp: Rat, // v0.8: reference price of S, step-limited median of the window
 }
 
 fn get(m: &BTreeMap<String, i128>, k: &str) -> i128 {
@@ -149,11 +154,13 @@ impl State {
             sells: vec![],
             last_price: Rat::zero(),
             prices: vec![],
+            refp: Rat::zero(),
         };
         st.s_day_start = st.supply_s();
         st.b_day_start = st.supply_b();
         if let Some(p) = price {
             st.prices = vec![p.clone(); st.p.price_window];
+            st.refp = p.clone();
             st.last_price = p;
         }
         st
@@ -176,7 +183,7 @@ impl State {
 
     // ---------------- user actions ----------------
     pub fn transfer(&mut self, frm: &str, to: &str, amount: i128) -> Result<(), ProtocolError> {
-        let fee = amount * self.p.fee_ppm / 1_000_000;
+        let fee = (amount * self.p.fee_ppm + 999_999) / 1_000_000; // rounded up (v0.8)
         if amount <= 0 || get(&self.b, frm) < amount + fee {
             return Err(ProtocolError("insufficient B"));
         }
@@ -215,7 +222,7 @@ impl State {
     }
     pub fn order_buy_s(&mut self, who: &str, q: i128, lim: Rat) -> Result<(), ProtocolError> {
         let esc = ceil(&(rat(q) * &lim));
-        if q <= 0 || !lim.is_positive() || get(&self.b, who) < esc {
+        if q < self.p.min_order.max(1) || !lim.is_positive() || get(&self.b, who) < esc {
             return Err(ProtocolError("bad buy order"));
         }
         add(&mut self.b, who, -esc);
@@ -223,7 +230,7 @@ impl State {
         Ok(())
     }
     pub fn order_sell_s(&mut self, who: &str, s: i128, lim: Rat) -> Result<(), ProtocolError> {
-        if s <= 0 || get(&self.s, who) < s || !lim.is_positive() {
+        if s < self.p.min_order.max(1) || get(&self.s, who) < s || !lim.is_positive() {
             return Err(ProtocolError("bad sell order"));
         }
         add(&mut self.s, who, -s);
@@ -232,14 +239,23 @@ impl State {
     }
 
     pub fn reference_price(&self) -> Rat {
-        self.prices.iter().max().cloned().unwrap_or_else(|| self.last_price.clone())
+        if self.refp.is_positive() { self.refp.clone() } else { self.last_price.clone() }
+    }
+
+    /// Entries: the lowest of the reference and every price in the window (v0.8).
+    pub fn entry_price(&self) -> Rat {
+        let mut xs: Vec<Rat> = self.prices.clone();
+        if self.refp.is_positive() {
+            xs.push(self.refp.clone());
+        }
+        xs.into_iter().min().unwrap_or_else(|| self.last_price.clone())
     }
 
     /// Clears the epoch's auction (with the reserve's buyback). Returns (price, dust S, buyback S).
     fn run_auction(&mut self) -> (Option<Rat>, i128, i128) {
         let r = self.reference_price();
         if self.reserve > 0 && r.is_positive() {
-            let lim = r * Rat::new(BigInt::from(105), BigInt::from(100));
+            let lim = r.clone();
             let q = floor(&(rat(self.reserve) / &lim));
             if q > 0 {
                 let esc = ceil(&(rat(q) * &lim)).min(self.reserve);
@@ -248,7 +264,8 @@ impl State {
             }
         }
         let b3: Vec<(String, i128, Rat)> = self.buys.iter().map(|x| (x.0.clone(), x.1, x.2.clone())).collect();
-        let (pi, fills) = auction::clear(&b3, &self.sells, &self.last_price);
+        let anchor = if r.is_positive() { r.clone() } else { self.last_price.clone() };
+        let (pi, fills) = auction::clear(&b3, &self.sells, &anchor);
         for (who, _, _, esc) in std::mem::take(&mut self.buys) {
             add(&mut self.b, &who, esc);
         }
@@ -274,6 +291,18 @@ impl State {
             self.prices.push(self.last_price.clone());
             let k = self.prices.len().saturating_sub(self.p.price_window);
             self.prices.drain(..k);
+            let mut xs = self.prices.clone();
+            xs.sort();
+            let target = xs[(xs.len() - 1) / 2].clone();
+            if !self.refp.is_positive() {
+                self.refp = target;
+            } else {
+                let step = Rat::new(BigInt::from(self.p.ref_step_ppm), BigInt::from(1_000_000));
+                let one = Rat::from_integer(BigInt::from(1));
+                let lo = self.refp.clone() * (one.clone() - step.clone());
+                let hi = self.refp.clone() * (one + step);
+                self.refp = target.max(lo).min(hi);
+            }
         }
         (pi, dust_s, buyback)
     }
@@ -281,14 +310,14 @@ impl State {
     /// v0.5+ close: B's price in REF from proven readings; safe mode mints nothing.
     pub fn close_epoch_anchored(&mut self, readings: &[Reading]) -> CloseRecord {
         let mut price = anchor::anchor_price(readings);
+        let (pi, dust, buyback) = self.run_auction(); // first: this epoch's trade counts (v0.8)
         if price.is_some() && self.epochs_since_trade >= self.p.stale_epochs {
             price = None;
         }
-        let (pi, dust, buyback) = self.run_auction();
         let mut rec = match price {
             None => {
                 let ps = floor(&(self.reference_price() * rat(UNIT))).max(1);
-                self.close_epoch(ps, UNIT, true)
+                self.close_epoch(ps, UNIT, true, ps)
             }
             Some(pb) => {
                 if !self.last_price.is_positive() {
@@ -296,7 +325,8 @@ impl State {
                 }
                 let price_b = floor(&(pb * rat(UNIT)));
                 let ps = floor(&(self.reference_price() * rat(price_b))).max(1);
-                let mut r = self.close_epoch(ps, price_b, false);
+                let pe = floor(&(self.entry_price() * rat(price_b))).max(1);
+                let mut r = self.close_epoch(ps, price_b, false, pe);
                 r.anchored = true;
                 r
             }
@@ -307,7 +337,7 @@ impl State {
         rec
     }
 
-    fn close_epoch(&mut self, price_s: i128, price_b: i128, safe: bool) -> CloseRecord {
+    fn close_epoch(&mut self, price_s: i128, price_b: i128, safe: bool, pe: i128) -> CloseRecord {
         let p = self.p.clone();
         let (g_ppm, e_ppm) = if safe { (0, 0) } else { (p.g_ppm_per_day, p.e_ppm_per_day) };
         let epd = p.epochs_per_day;
@@ -329,48 +359,26 @@ impl State {
         let f_tot = q_tot.min(a);
         let mut minted = 0;
         if q_tot != 0 && f_tot != 0 {
-            if self.ep_start < 0 {
-                self.ep_start = self.epoch;
-            }
+            // v0.8: each fill paid at this epoch's reference price, vesting from next epoch
             let mut new_q = BTreeMap::new();
             let mut filled = 0;
             for (who, q) in &self.exit_q {
                 let f = q * f_tot / q_tot;
-                add(&mut self.ep_filled, who, f);
+                let s_i = f * UNIT / price_s;
+                if s_i != 0 {
+                    self.vest.push(Vest { who: who.clone(), total: s_i, released: 0, start: self.epoch + 1 });
+                }
+                minted += s_i;
                 filled += f;
                 if q - f != 0 {
                     new_q.insert(who.clone(), q - f);
                 }
             }
-            minted = filled * UNIT / price_s;
-            self.ep_pool += minted;
             self.exit_q = new_q;
             rec.exit_filled_b = filled;
         }
         self.s_minted_today += minted;
         rec.s_minted = minted;
-
-        // settle the episode
-        let tot: i128 = self.ep_filled.values().sum();
-        let left: i128 = self.exit_q.values().sum();
-        if self.ep_start >= 0
-            && (self.exit_q.is_empty()
-                || left * 1_000_000 <= p.episode_dust_ppm * tot
-                || self.epoch + 1 - self.ep_start >= p.episode_max_days * epd)
-        {
-            let mut given = 0;
-            for (who, f) in std::mem::take(&mut self.ep_filled) {
-                let share = if tot != 0 { self.ep_pool * f / tot } else { 0 };
-                if share != 0 {
-                    self.vest.push(Vest { who, total: share, released: 0, start: self.epoch + 1 });
-                }
-                given += share;
-            }
-            rec.s_dust_burned = self.ep_pool - given;
-            rec.episode_settled = true;
-            self.ep_pool = 0;
-            self.ep_start = -1;
-        }
 
         // expansion
         let e_tot: i128 = self.entry_q.values().sum();
@@ -378,17 +386,17 @@ impl State {
         if price_b > UNIT && e_tot != 0 {
             let cap_b_day = self.b_day_start * e_ppm / 1_000_000;
             let cap_b = 0i128.max((cap_b_day - self.b_minted_today).min(if epd > 1 { cap_b_day / epd } else { cap_b_day }));
-            let want = e_tot * price_s / UNIT;
+            let want = e_tot * pe / UNIT;
             let g_tot = want.min(cap_b);
             let mut new_e = BTreeMap::new();
             let mut burned_s = 0;
             let entries: Vec<(String, i128)> = self.entry_q.iter().map(|(k, v)| (k.clone(), *v)).collect();
             for (who, e) in entries {
                 let mut g = g_tot * e / e_tot;
-                let mut s_used = -((-g * UNIT).div_euclid(price_s)); // ceil(g*UNIT/price_s), g >= 0
+                let mut s_used = -((-g * UNIT).div_euclid(pe)); // ceil(g*UNIT/pe), g >= 0
                 if s_used > e {
                     s_used = e;
-                    g = e * price_s / UNIT;
+                    g = e * pe / UNIT;
                 }
                 let user_b = g - g * p.rho_ppm / 1_000_000;
                 add(&mut self.b, &who, user_b);
