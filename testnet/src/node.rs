@@ -491,12 +491,12 @@ impl Node {
             "rejected_reports": a.rejected_reports, "duplicate_reports": a.duplicate_reports,
             "conflicting_reports": a.conflicting_reports,
             "issued": issued, "reports": reports, "epoch": a.epoch,
-            "bond": {
-                "genesis_B": a.bond_genesis.0.to_string(), "genesis_S": a.bond_genesis.1.to_string(),
-                "supply_B": a.bond.supply_b().to_string(), "supply_S": a.bond.supply_s().to_string(),
-                "last_price": format!("{}/{}", a.bond.last_price.numer(), a.bond.last_price.denom()),
-                "state_hash": hex::encode(hash_of(&a.bond)),
-                "closes": a.bond_closes.iter().map(|c| serde_json::json!({
+            "centaura": {
+                "genesis_B": a.centaura_genesis.0.to_string(), "genesis_S": a.centaura_genesis.1.to_string(),
+                "supply_B": a.centaura.supply_b().to_string(), "supply_S": a.centaura.supply_s().to_string(),
+                "last_price": format!("{}/{}", a.centaura.last_price.numer(), a.centaura.last_price.denom()),
+                "state_hash": hex::encode(hash_of(&a.centaura)),
+                "closes": a.centaura_closes.iter().map(|c| serde_json::json!({
                     "epoch": c.epoch.to_string(), "anchored": c.anchored, "traded": c.auction_traded,
                     "exit_filled_B": c.exit_filled_b.to_string(), "reserve_burned": c.reserve_burned.to_string(),
                     "b_minted": c.b_minted.to_string(), "s_minted": c.s_minted.to_string(),
@@ -504,7 +504,7 @@ impl Node {
                     "auction_dust_S": c.auction_dust_s.to_string(), "buyback_S": c.buyback_s.to_string(),
                     "refunded": c.refunded.to_string(), "settled": c.episode_settled,
                 })).collect::<Vec<_>>(),
-                "exit_queue": a.bond.exit_q.values().sum::<i128>().to_string(),
+                "exit_queue": a.centaura.exit_q.values().sum::<i128>().to_string(),
             },
         });
         let tmp = format!("{}/state.json.tmp", self.dir);

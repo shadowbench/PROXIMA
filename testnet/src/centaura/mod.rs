@@ -1,5 +1,5 @@
-//! Bond: a peer-to-peer stable money system. Exact Rust port of the Python reference
-//! (ballast/bond/protocol.py, v0.9): every amount is an integer in micro-units (i128), every
+//! Centaura: a peer-to-peer stable money system. Exact Rust port of the Python reference
+//! (ballast/centaura/protocol.py, v0.9): every amount is an integer in micro-units (i128), every
 //! price an exact rational. A differential test replays random operation logs through both
 //! and requires identical state after every epoch.
 

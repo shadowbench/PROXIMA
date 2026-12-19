@@ -83,12 +83,12 @@ pub enum TxBody {
     Transfer { to: Key, amount: u64 },
     BurnOut { dest: u8, to: Key, amount: u64 },
     Report(ReportPacket),
-    Bond(BondOp),
+    Centaura(CentauraOp),
 }
 
-/// Operations on Bond, the stable money that runs on each world (amounts in micro-units).
+/// Operations on Centaura, the stable money that runs on each world (amounts in micro-units).
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
-pub enum BondOp {
+pub enum CentauraOp {
     Transfer { to: Key, amount: u64 },
     Exit { amount: u64 },
     CancelExit,
@@ -102,8 +102,8 @@ pub enum BondOp {
     Reading { chain: String, issuer: String, num: u64, den: u64 },
 }
 
-pub const BOND_CHAINS: [&str; 5] = ["ethereum", "solana", "base", "arbitrum", "tron"];
-pub const BOND_ISSUERS: [&str; 3] = ["USDC", "USDT", "PYUSD"];
+pub const CENTAURA_CHAINS: [&str; 5] = ["ethereum", "solana", "base", "arbitrum", "tron"];
+pub const CENTAURA_ISSUERS: [&str; 3] = ["USDC", "USDT", "PYUSD"];
 
 /// The key that signs one market's readings (testnet stand-in for a market-state proof).
 pub fn market_key(chain: &str, issuer: &str) -> SigningKey {
@@ -112,7 +112,7 @@ pub fn market_key(chain: &str, issuer: &str) -> SigningKey {
 
 /// The testnet's market maker for S, quoting both sides every epoch.
 pub fn market_maker(world: usize) -> SigningKey {
-    key_from_seed(&format!("proxima-testnet-bond-mm|{world}"))
+    key_from_seed(&format!("proxima-testnet-centaura-mm|{world}"))
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

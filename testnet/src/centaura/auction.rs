@@ -1,4 +1,4 @@
-//! Uniform-price batch auction between B and S. Exact port of ballast/bond/auction.py (v0.9).
+//! Uniform-price batch auction between B and S. Exact port of ballast/centaura/auction.py (v0.9).
 
 use super::{ceil, floor, Rat};
 use num_bigint::BigInt;

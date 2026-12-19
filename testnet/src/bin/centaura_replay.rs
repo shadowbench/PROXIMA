@@ -1,8 +1,8 @@
-//! Replays a Bond operation log (JSON lines) and prints the state digest after every epoch
+//! Replays a Centaura operation log (JSON lines) and prints the state digest after every epoch
 //! close, one JSON line each. Used by the differential test against the Python reference.
 
 use num_bigint::BigInt;
-use proxima_testnet::bond::{anchor::Reading, Params, Rat, State};
+use proxima_testnet::centaura::{anchor::Reading, Params, Rat, State};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::io::{BufRead, Write};
@@ -23,7 +23,7 @@ fn m(x: &BTreeMap<String, i128>) -> BTreeMap<String, String> {
     x.iter().filter(|(_, v)| **v != 0).map(|(k, v)| (k.clone(), v.to_string())).collect()
 }
 
-fn digest(st: &State, rec: &proxima_testnet::bond::CloseRecord) -> Value {
+fn digest(st: &State, rec: &proxima_testnet::centaura::CloseRecord) -> Value {
     let mut vest: Vec<(String, String, String, String)> = st
         .vest
         .iter()

@@ -60,14 +60,14 @@ struct LoadCtl {
     #[serde(default)]
     load_paused: Vec<u8>,
     #[serde(default)]
-    bond_run: bool, // a bank run on Bond: users rush to exit
+    centaura_run: bool, // a bank run on Centaura: users rush to exit
 }
 
-const BU: u64 = 1_000_000; // one Bond unit in micro-units
+const BU: u64 = 1_000_000; // one Centaura unit in micro-units
 
-/// Bond activity for one world: users pay, trade S and sometimes exit; the market maker
+/// Centaura activity for one world: users pay, trade S and sometimes exit; the market maker
 /// quotes S around 10 B; every market posts its reading of B against its dollar token.
-fn bond_load(cfg: &Config, w: usize, tick: u64, run: bool, rng: &mut impl Rng) -> Vec<Tx> {
+fn centaura_load(cfg: &Config, w: usize, tick: u64, run: bool, rng: &mut impl Rng) -> Vec<Tx> {
     let mut out = vec![];
     let user = |i: usize| user_key(w, i);
     for _ in 0..4 {
@@ -75,23 +75,23 @@ fn bond_load(cfg: &Config, w: usize, tick: u64, run: bool, rng: &mut impl Rng) -
         let r: f64 = rng.gen();
         let op = if r < 0.6 {
             let j = rng.gen_range(0..cfg.genesis_users);
-            BondOp::Transfer { to: user(j).verifying_key().to_bytes(), amount: rng.gen_range(1..50) * BU }
+            CentauraOp::Transfer { to: user(j).verifying_key().to_bytes(), amount: rng.gen_range(1..50) * BU }
         } else if r < 0.7 {
-            BondOp::Exit { amount: rng.gen_range(1..100) * BU }
+            CentauraOp::Exit { amount: rng.gen_range(1..100) * BU }
         } else if r < 0.75 {
-            BondOp::Entry { amount: rng.gen_range(1..5) * BU }
+            CentauraOp::Entry { amount: rng.gen_range(1..5) * BU }
         } else if r < 0.875 {
-            BondOp::BuyS { q: rng.gen_range(1..5) * BU, num: rng.gen_range(95..=101), den: 10 }
+            CentauraOp::BuyS { q: rng.gen_range(1..5) * BU, num: rng.gen_range(95..=101), den: 10 }
         } else {
-            BondOp::SellS { s: rng.gen_range(1..5) * BU, num: rng.gen_range(99..=105), den: 10 }
+            CentauraOp::SellS { s: rng.gen_range(1..5) * BU, num: rng.gen_range(99..=105), den: 10 }
         };
-        out.push(Tx::signed(&user(i), TxBody::Bond(op), rng.gen()));
+        out.push(Tx::signed(&user(i), TxBody::Centaura(op), rng.gen()));
     }
     if run {
         // a bank run: a fifth of users try to leave with 80% of their B, all at once
         for _ in 0..5 {
             let i = rng.gen_range(0..cfg.genesis_users / 5);
-            out.push(Tx::signed(&user(i), TxBody::Bond(BondOp::Exit { amount: 8_000 * BU }), rng.gen()));
+            out.push(Tx::signed(&user(i), TxBody::Centaura(CentauraOp::Exit { amount: 8_000 * BU }), rng.gen()));
         }
     }
     if tick % 10 == 0 {
@@ -99,24 +99,24 @@ fn bond_load(cfg: &Config, w: usize, tick: u64, run: bool, rng: &mut impl Rng) -
         // the heartbeat trade at 10 B is 3,000 S (0.3% of S supply): above v0.9's counted-trade floor
         for (q, num, kind) in [(20_000, 99, 0), (20_000, 101, 1), (3_000, 100, 0), (3_000, 100, 1)] {
             let op = if kind == 0 {
-                BondOp::BuyS { q: q * BU, num, den: 10 }
+                CentauraOp::BuyS { q: q * BU, num, den: 10 }
             } else {
-                BondOp::SellS { s: q * BU, num, den: 10 }
+                CentauraOp::SellS { s: q * BU, num, den: 10 }
             };
-            out.push(Tx::signed(&mm, TxBody::Bond(op), rng.gen()));
+            out.push(Tx::signed(&mm, TxBody::Centaura(op), rng.gen()));
         }
-        for c in BOND_CHAINS {
-            for i in BOND_ISSUERS {
+        for c in CENTAURA_CHAINS {
+            for i in CENTAURA_ISSUERS {
                 // honest markets read B at 1.000 +- 0.3%; one market is compromised and lies
                 let num = if c == "tron" && i == "USDT" { 500 } else { rng.gen_range(997..=1003) };
-                let op = BondOp::Reading { chain: c.into(), issuer: i.into(), num, den: 1000 };
-                out.push(Tx::signed(&market_key(c, i), TxBody::Bond(op), rng.gen()));
+                let op = CentauraOp::Reading { chain: c.into(), issuer: i.into(), num, den: 1000 };
+                out.push(Tx::signed(&market_key(c, i), TxBody::Centaura(op), rng.gen()));
             }
         }
         // an impostor posts readings for a market it does not control: the proof fails
         let evil = key_from_seed("proxima-testnet-impostor");
-        let op = BondOp::Reading { chain: "ethereum".into(), issuer: "USDC".into(), num: 1, den: 100 };
-        out.push(Tx::signed(&evil, TxBody::Bond(op), rng.gen()));
+        let op = CentauraOp::Reading { chain: "ethereum".into(), issuer: "USDC".into(), num: 1, den: 100 };
+        out.push(Tx::signed(&evil, TxBody::Centaura(op), rng.gen()));
     }
     out
 }
@@ -154,7 +154,7 @@ fn load(cfg_path: &str, control: &str, rate: u64) {
                 k += 1;
                 let _ = senders[w][k % senders[w].len()].send(Msg::Tx { tx, gossip: true });
             }
-            for tx in bond_load(&cfg, w, tick, ctl.bond_run, &mut rng) {
+            for tx in centaura_load(&cfg, w, tick, ctl.centaura_run, &mut rng) {
                 k += 1;
                 let _ = senders[w][k % senders[w].len()].send(Msg::Tx { tx, gossip: true });
             }
