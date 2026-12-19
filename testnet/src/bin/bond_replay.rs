@@ -41,6 +41,9 @@ fn digest(st: &State, rec: &proxima_testnet::bond::CloseRecord) -> Value {
         "anchored": rec.anchored, "s_minted": rec.s_minted.to_string(), "b_minted": rec.b_minted.to_string(),
         "refunded": rec.refunded.to_string(), "buyback_S": rec.buyback_s.to_string(),
         "settled": rec.episode_settled,
+        "exit_t": m(&st.exit_t), "long_prices": st.long_prices.iter().map(rs).collect::<Vec<_>>(),
+        "epoch_price": st.epoch_price.as_ref().map(rs), "claim_paid": rec.claim_paid_b.to_string(),
+        "entry_burned": rec.entry_burned_s.to_string(), "exit_filled": rec.exit_filled_b.to_string(),
     })
 }
 
@@ -68,7 +71,7 @@ fn main() {
             "transfer" => s.transfer(&w("a"), &w("b"), i(&v["x"])),
             "exit" => s.request_exit(&w("a"), i(&v["x"])),
             "entry" => s.request_entry(&w("a"), i(&v["x"])),
-            "cancel_exit" => { s.cancel_exit(&w("a")); Ok(()) }
+            "cancel_exit" => s.cancel_exit(&w("a")),
             "cancel_entry" => { s.cancel_entry(&w("a")); Ok(()) }
             "buy" => s.order_buy_s(&w("a"), i(&v["x"]), r(&v["n"], &v["d"])),
             "sell" => s.order_sell_s(&w("a"), i(&v["x"]), r(&v["n"], &v["d"])),

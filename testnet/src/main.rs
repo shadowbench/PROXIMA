@@ -96,7 +96,8 @@ fn bond_load(cfg: &Config, w: usize, tick: u64, run: bool, rng: &mut impl Rng) -
     }
     if tick % 10 == 0 {
         let mm = market_maker(w);
-        for (q, num, kind) in [(20_000, 99, 0), (20_000, 101, 1), (10, 100, 0), (10, 100, 1)] {
+        // the heartbeat trade at 10 B is 3,000 S (0.3% of S supply): above v0.9's counted-trade floor
+        for (q, num, kind) in [(20_000, 99, 0), (20_000, 101, 1), (3_000, 100, 0), (3_000, 100, 1)] {
             let op = if kind == 0 {
                 BondOp::BuyS { q: q * BU, num, den: 10 }
             } else {

@@ -114,8 +114,11 @@ impl App {
 
     /// Closes one Bond epoch with the readings collected during it.
     fn bond_close(&mut self, readings: Vec<Reading>) {
-        let rec = self.bond.close_epoch_anchored(&readings);
-        self.bond_closes.push(rec);
+        let snap = self.bond.clone();
+        match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.bond.close_epoch_anchored(&readings))) {
+            Ok(rec) => self.bond_closes.push(rec),
+            Err(_) => self.bond = snap, // same on every node: the close is skipped, nothing halts
+        }
     }
 
     fn apply_bond(&mut self, from: &Key, op: &BondOp) {
@@ -124,10 +127,7 @@ impl App {
         let _ = match op {
             BondOp::Transfer { to, amount } => self.bond.transfer(&me, &bond_acct(to), *amount as i128),
             BondOp::Exit { amount } => self.bond.request_exit(&me, *amount as i128),
-            BondOp::CancelExit => {
-                self.bond.cancel_exit(&me);
-                Ok(())
-            }
+            BondOp::CancelExit => self.bond.cancel_exit(&me),
             BondOp::Entry { amount } => self.bond.request_entry(&me, *amount as i128),
             BondOp::CancelEntry => {
                 self.bond.cancel_entry(&me);
@@ -245,7 +245,16 @@ impl App {
                 self.outgoing_all.insert(id, *amount);
                 self.outgoing_cur.push(Outgoing { id, dest: *dest, to: *to, amount: *amount });
             }
-            TxBody::Bond(op) => self.apply_bond(&tx.from, op),
+            TxBody::Bond(op) => {
+                // Backstop (red-team code review 1): inputs are validated before any
+                // arithmetic, but should a Bond op ever panic, every node restores the
+                // same snapshot and skips the tx instead of halting the chain.
+                let snap = self.bond.clone();
+                let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.apply_bond(&tx.from, op)));
+                if r.is_err() {
+                    self.bond = snap;
+                }
+            }
             TxBody::Report(p) => {
                 if !self.light_client_ok(cfg, p) {
                     self.rejected_reports += 1;
