@@ -56,6 +56,7 @@ pub struct Params {
     pub price_window: usize,
     pub ref_step_ppm: i128,
     pub min_order: i128,
+    pub ref_step_down_ppm: i128,
     // v0.9
     pub min_exit: i128,
     pub exit_lock_epochs: i128,
@@ -83,6 +84,7 @@ impl Default for Params {
             price_window: 5,
             ref_step_ppm: 50_000,
             min_order: 1_000,
+            ref_step_down_ppm: 50_000,
             min_exit: 1_000_000,
             exit_lock_epochs: 3,
             min_trade_b: 1_000_000,
@@ -419,7 +421,7 @@ impl State {
                 self.refp = target;
             } else {
                 let one = rat(1);
-                let lo = self.refp.clone() * (one.clone() - ppm(self.p.ref_step_ppm));
+                let lo = self.refp.clone() * (one.clone() - ppm(self.p.ref_step_down_ppm));
                 let hi = self.refp.clone() * (one + ppm(self.p.ref_step_ppm));
                 let rr = target.max(lo.clone()).min(hi.clone());
                 // bounded size: round to 1e-12, staying inside the band
